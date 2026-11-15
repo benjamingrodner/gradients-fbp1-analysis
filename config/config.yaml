@@ -13,6 +13,12 @@ metadata_metat: /mnt/nfs/projects/armbrust-metat/merged_annotation_parquets/all-
 # Path for marferret-marmicrodb database download
 path_database: /mnt/nfs/projects/marferret/marmicrodb/MMDB_2024_04_14/MarFERReT.v1.1.1.MARMICRODB.2024_04_14.combined.faa.gz
 fn_db_tax: /mnt/nfs/projects/marferret/marmicrodb/MMDB_2024_04_14/MarFERReT.v1.1.1.MARMICRODB.2024_04_14.combined.uid2tax.tab.gz
+marferret:
+  fn_aainfo: /mnt/nfs/projects/marferret/v1.1.1/data/MarFERReT.v1.1.1.proteins_info.tab.gz
+  metadata: /mnt/nfs/projects/marferret/v1.1.1/data/MarFERReT.v1.1.1.metadata.csv
+
+shiri_isolates:
+  metadata: resources/metadata_custom_shiri.csv
 
 # Path to scripts
 dir_scripts: workflow/scripts
@@ -152,12 +158,22 @@ hmmsearch:
   runtime: 60
 
 cluster_db_seqs:
-  min_seq_id: "0.50" # In quotes for better filenaming
-  coverage: "0.75" # In quotes for better filenaming
-  cov_mode: 0
-  threads: 32
+  min_seq_id: "0.95" # In quotes for better filenaming
+  coverage: "0.50" # In quotes for better filenaming
+  cov_mode: 1
+  clust_mode: 2
+  threads: 16
   mem_mb: 100000
   runtime: 60
+
+cluster_db_seqs_outgroup:
+  min_seq_id: "0.90" # In quotes for better filenaming
+  coverage: "0.50" # In quotes for better filenaming
+  cov_mode: 1
+  clust_mode: 2
+  threads: 1
+  mem_mb: 1000
+  runtime: 30
 
 subset_db_clusts:
   pct: "100"  # in percentage points so to subset 10% give "10"

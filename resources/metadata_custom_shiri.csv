@@ -1,0 +1,47 @@
+entry_id,Genus,species,28S first blast taxa,tax_id,data_type
+G5_Plank_51,Planktoniella,sol,Planktoniella sol,216766,TSA
+G5_Plank_76,Planktoniella,sol,,216766,TSA
+G5_Plank_34,Planktoniella,tubulata,Thalassiosira punctigera clone ZX28-3-23 ,2781973,TSA
+G4_Thal_Fer1,Thalassiosira,diporocyclus,Thalassiosira diporocyclus,2016246,TSA
+G4_Thal_Fer2,Thalassiosira,diporocyclus,Thalassiosira diporocyclus,2016246,TSA
+G5_Thal_53,Thalassiosira,oceanica,,159749,TSA
+G4_Thal_Ent1,Thalassiosira,diporocyclus,Thalassiosira diporocyclus,2016246,TSA
+G5_Thal_33,Thalassiosira,,Thalassiosira punctigera ,1891026,TSA
+G5_Thal_51,Thalassiosira,,Thalassiosira curviseriata,1891026,TSA
+G5_Thal_67,Thalassiosira,,Thalassiosira punctigera ,2016246,TSA
+G5_Thal_sml_53,Thalassiosira,diporocyclus,Thalassiosira diporocyclus,2016246,TSA
+G5_Thal_76,Thalassiosira / Shionodiscus,,Thalassiosira punctiger,1048533,TSA
+G4_Cylindr_large,Cylindrotheca,closterium,Cylindrotheca closterium strain CS-114,2856,TSA
+G4_Cylindr_small,Cylindrotheca,closterium,Cylindrotheca sp. SMS41,2737759,TSA
+G5_Cylind_44,Cylindrotheca,closterium,Cylindrotheca sp. SMS41 ,2737759,TSA
+G5_Cylind_49,Cylindrotheca,closterium,Cylindrotheca sp. SMS41,2737759,TSA
+G5_Cylind_50,Cylindrotheca,,Cylindrotheca closterium,2856,TSA
+G5_Frag_76,Fragilariopsis,,Neodenticula seminae,912665,TSA
+G4_Nitz_B1,Nitzschia,traheaformis,Nitzschia traheaformis,1881117,TSA
+G4_Nitz_C6,Nitzschia,,Nitzschia frustulum,85094,TSA
+G5_Nitz_38,Nitzschia,,Nitzschia cf. pusilla clone ZX28-3-9,908989,TSA
+G5_Ps_nitz_41,Pseudo-nitzschia,,Pseudo-nitzschia cuspidata,237455,TSA
+G5_Ps_nitz_32,Pseudo-nitzschia,,Pseudo-nitzschia sp. strain SEPA2823,996372,TSA
+G4_Entom,Entomoneis,,Entomoneis ornata,2642720,TSA
+G5_Nav_52,Navicula / Haslea,,Haslea tsukamotoi / Navicula tsukamotoi,2018706,TSA
+G5_ThalNX_33,Thalassiothrix  / Thalassionema,,Thalassiothrix longissima,515470,TSA
+G5_ThalNX_51,Thalassiothrix  / Thalassionema,,Thalassiothrix longissima,515470,TSA
+G4_Pelag_pi,Pelagomonas,calceolata,Pelagococcus subviridis ,35677,TSA
+G5_Pelag_63,Pelagomonas,calceolata,Pelagococcus subviridis ,35677,TSA
+G4_Pelag_rn,Pelagomonas,,Pelagococcus subviridis ,2316637,TSA
+G5_Pelag_62,Pelagomonas ,calceolata,Pelagococcus subviridis ,35677,TSA
+G5_Pelag_51,Pelagomonas ,calceolata,Pelagococcus subviridis,35677,TSA
+G5_Pelag_50,Pelagomonas ,,Pelagococcus subviridis,2316637,TSA
+G4_Proro,Prorocentrum,,Prorocentrum donghaiense,1905723,TSA
+G5_Proro_31,Prorocentrum,,Prorocentrum donghaiense,1905723,TSA
+G5_Proro_37,Prorocentrum,,Prorocentrum nux,1905723,TSA
+G5_Proro_41,Prorocentrum,,Prorocentrum donghaiense,257771,TSA
+G5_Proro_47,Prorocentrum,,Prorocentrum nux strain BS3-F8,1905723,TSA
+G5_Chlo_47,Chloropicon,,Chloropicon primus,1764295,TSA
+G5_Prex_51,Phaeocystis ,rex,Phaeocystis antarctica,33657,TSA
+G4_Ehux,Emiliania / Gephyrocapsa ,huxleyi / oceanica,,38817,TSA
+G5_Ehux_31,Emiliania / Gephyrocapsa ,huxleyi / oceanica,,2903,TSA
+G5_Ehux_33,Emiliania / Gephyrocapsa ,huxleyi / oceanica,,38817,TSA
+G5_Ehux_43,Emiliania / Gephyrocapsa ,huxleyi / oceanica,,38817,TSA
+G5_Ehux_45,Emiliania / Gephyrocapsa ,huxleyi / oceanica,,38817,TSA
+G5_Ehux_70,Emiliania / Gephyrocapsa ,huxleyi / oceanica,Emiliania huxleyi CCMP1516,2903,TSA

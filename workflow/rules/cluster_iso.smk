@@ -1,0 +1,1 @@
+rule get_isolate_entry_id_map:

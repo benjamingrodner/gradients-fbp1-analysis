@@ -361,7 +361,12 @@ TGENES = list(set(
     + config['target_genes_for_env_placement']
 ))
 OGENES = config['outgroup_genes']
+PGENES = config['prevalence_genes']
 GENES_TREE = TGENES + OGENES
+GENES_DB_HMM = list(set(GENES_TREE + PGENES))
+GENES_DB_CLUST_EID = list(set(TGENES + PGENES))
+PGENES_EXTRA = list(set(PGENES) - set(TGENES))
+
 BATCHES = list(config['batches'])
 with open(config['fn_experiment_info'], 'r') as f:
     DICT_EXP = yaml.safe_load(f)
@@ -438,17 +443,22 @@ fn_hmms_db_best_hit = dir_hmmsearch + f'/{bn_hmm_genes}_hmms_best_hit.tsv'
 
 # Cluster db
 dir_clust_db = config['dir_out'] + '/cluster/db'
-fn_db_seqs_to_cluster = f'{dir_clust_db}/{bn_hmm_target}_hmmhitseqs.fasta'
-ident = re.sub('0.','',str(config['cluster_db_seqs']['min_seq_id']))
-cov = re.sub('0.','',str(config['cluster_db_seqs']['coverage']))
-mode = config['cluster_db_seqs']['cov_mode']
-bn_clust = f'mmseqs2_i{ident}_c{cov}_mode{mode}'
-dir_clust_db_genes = f'{dir_clust_db}/{bn_hmm_target}_{bn_clust}'
-fn_db_rep_seqs = f'{dir_clust_db_genes}/db_clust_rep_seq.fasta'
-fn_db_clusters = f'{dir_clust_db_genes}/db_clust_cluster.tsv'
-sub = config['subset_db_clusts']['pct']
-fn_db_rep_seqs_sub = f'{dir_clust_db_genes}/db_clust_rep_seq_sub{sub}pct.fasta'
-bn_clust_sub = f'{bn_clust}_sub{sub}pct'
+fn_marf_hit_entry_ids = f'{dir_clust_db}/entry_id_map_marferret_mmdb.tsv'
+fn_iso_hit_entry_ids = f'{dir_clust_db}/entry_id_map_shiri_isolates.tsv'
+fn_db_hit_entry_ids = f'{dir_clust_db}/entry_id_map_merged.tsv'
+fn_db_meta = f'{dir_clust_db}/metadata_merged.tsv'
+fn_db_hit_seqs = f'{dir_clust_db}/hmm_hit_seqs.faa'
+fn_db_hit_entry_ids_taxfilt = f'{dir_clust_db}/entry_id_map_merged_taxfilt.tsv'
+fn_hit_names_prevalence = f'{dir_clust_db}/hit_names_prevalence.txt'
+fn_db_hit_seqs_target = f'{dir_clust_db}/hmm_hit_seqs_target.faa'
+dir_split_db_seqs_target = f'{dir_clust_db}/seqs_split'
+fmt_db_rep_seqs_target = f'{dir_clust_db}/clusters/{{gene}}/{{entry}}_rep_seq.fasta'
+fmt_db_clusters_target = f'{dir_clust_db}/clusters/{{gene}}/{{entry}}_cluster.tsv'
+fn_db_clusters_target_merge = f'{dir_clust_db}/clusters_target_merged.fasta'
+fn_db_rep_seqs_target_merge = f'{dir_clust_db}/rep_seqs_target_merged.fasta'
+fn_db_hit_seqs_outgroup = f'{dir_clust_db}/hmm_hit_seqs_outgroup.faa'
+fn_db_rep_seqs_outgroup = f'{dir_clust_db}/rep_seqs_outgroup.faa'
+fn_db_clusters_outgroup = f'{dir_clust_db}/clusters_outgroup.faa'
 
 # Cluster env
 dir_env_clust = config['dir_out'] + '/cluster/env'

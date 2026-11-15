@@ -64,7 +64,7 @@ rule hmmsearch_db:
 
 rule merge_hmmsearch_db_headers:
     input:
-        [fmt_hmm_hitnames.format(gene=g, batch='db') for g in GENES_TREE],
+        [fmt_hmm_hitnames.format(gene=g, batch='db') for g in GENES_DB_HMM],
     output:
         fn_hmm_db_hitnames_all
     shell:
@@ -73,7 +73,7 @@ rule merge_hmmsearch_db_headers:
 
 rule get_hmms_db_best_hit:
     input:
-        [fmt_table_hmm.format(gene=g, batch='db') for g in GENES_TREE],
+        [fmt_table_hmm.format(gene=g, batch='db') for g in GENES_DB_HMM],
     output:
         fn_hmms_db_best_hit,
     log:

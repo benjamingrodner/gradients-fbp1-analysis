@@ -363,7 +363,7 @@ def parse_args():
         "--config",
         required=True,
         type=Path,
-        help="YAML config containing dtp, ttnames, and treelabels.",
+        help="YAML config containing key 'prevalence' with subkeys: dtp, ttnames, and treelabels.",
     )
     p.add_argument("--dpi", type=int, default=500)
     return p.parse_args()
@@ -378,7 +378,7 @@ def main():
     dict_contig_entry = load_entry_id_map(args.entry_id_map)
     meta1, dict_entry_tid, dict_entry_dtp = load_metadata(args.metadata)
 
-    cfg = load_config(args.config)
+    cfg = load_config(args.config)['prevalence']
 
     ## Useful dicts
 
