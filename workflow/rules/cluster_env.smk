@@ -3,7 +3,7 @@ import shutil
 
 checkpoint group_env_hitnames:
     input:
-        fn_hmms_best_hit = fn_hmms_best_hit,
+        fn_hmms_best_hit = fn_env_best_hit,
         fmt_bigtable = fmt_bigtable,
     output:
         temp(directory(fmt_env_hitnames_dir_tmp)),

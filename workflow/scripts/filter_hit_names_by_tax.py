@@ -22,18 +22,15 @@ import click
 import pandas as pd
 
 @click.command()
+@click.argument(
+    'hit_names_fns',
+    nargs=-1,
+)
 @click.option(
     '-i', '--input-csv',
     required=True,
     type=click.Path(exists=True),
     help='Filename of the input CSV with an "aa_id" column.'
-)
-@click.option(
-    '-h', '--hit-names-fns',
-    required=True,
-    multiple=True,
-    type=click.Path(exists=True),
-    help='Filenames of the hmm hit seq names txt files with no header.'
 )
 @click.option(
     '-o', '--output-csv',

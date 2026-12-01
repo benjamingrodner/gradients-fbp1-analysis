@@ -54,7 +54,7 @@ def process_taxonomy_data(input_csv, mapping_csv, config_yaml, output_csv):
     filters rows based on target taxonomic groups, and writes the output.
     """
     click.echo(f"Loading input files...")
-    df_i = pd.read_csv(input_csv)
+    df_i = pd.read_csv(input_csv, sep='\t')
     df_m = pd.read_csv(mapping_csv)
     
     with open(config_yaml, 'r') as f:

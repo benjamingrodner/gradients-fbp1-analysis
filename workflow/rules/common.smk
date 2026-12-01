@@ -379,86 +379,97 @@ fmt_seqs_parquet = (
 fmt_bigtable = (
     config['dirs_data']['fmt_metatranscriptome_annotations'] 
 )
-# Hmmsearch env
-dir_hmmsearch = config['dir_out'] + "/hmmsearch/env"
-fmt_seqs_fasta = dir_hmmsearch + "/fastas_to_search/{batch}.fasta"
+
+# Naming
+bn_hmm_genes = 'all_genes'
+# bn_hmm_genes = ''
+# for gene in GENES:
+#     bn_hmm_genes += f'{gene}_'
+# bn_hmm_genes = bn_hmm_genes.rstrip('_')
+
+bn_hmm_target = 'target_genes'
+# for gene in TGENES:
+#     bn_hmm_target += f'{gene}_'
+# bn_hmm_target = bn_hmm_target.rstrip('_')
+
+bn_hmm_outgroup = 'outgroup_genes'
+# for gene in OGENES:
+#     bn_hmm_outgroup += f'{gene}_'
+# bn_hmm_outgroup = bn_hmm_outgroup.rstrip('_')
+
+# Hmmsearch general
+dir_hmmsearch = config['dir_out'] + "/hmmsearch"
+fmt_seqs_to_search = dir_hmmsearch + "/fastas_to_search/{batch}.fasta"
 fn_seqs_to_search = dir_hmmsearch + "/fastas_to_search/to_search.fasta"
-bn_hmmsearch = (
-    dir_hmmsearch 
-    + "/{gene}/{batch}_hmmsearch_T" + str(config['hmmsearch']['thresh_score'])
-)
-fmt_table_hmm = bn_hmmsearch + ".tbl"
-fmt_table_hmm_domain = bn_hmmsearch + ".domain"
-fmt_stdout_hmm = bn_hmmsearch + ".stdout"
-fmt_hmm_hitnames = bn_hmmsearch + ".names"
-bn_hmm_genes = ''
-for gene in GENES:
-    bn_hmm_genes += f'{gene}_'
-bn_hmm_genes = bn_hmm_genes.rstrip('_')
+thresh_hmm = config['hmmsearch']['thresh_score']
+dir_hmmsearch_thresh = f'{dir_hmmsearch}/thresh_{thresh_hmm}'
 
-bn_hmm_target = ''
-for gene in TGENES:
-    bn_hmm_target += f'{gene}_'
-bn_hmm_target = bn_hmm_target.rstrip('_')
-
-bn_hmm_outgroup = ''
-for gene in OGENES:
-    bn_hmm_outgroup += f'{gene}_'
-bn_hmm_outgroup = bn_hmm_outgroup.rstrip('_')
-
-fn_hmm_env_hitnames_all = (
-    dir_hmmsearch + f"/{bn_hmm_genes}_hmmsearch_T" + str(config['hmmsearch']['thresh_score'])
-    + '_all.names'
-)
-fn_hmms_best_hit = dir_hmmsearch + f'/{bn_hmm_genes}_hmms_best_hit.tsv'
-fn_hmm_hitnames_target = (
-    dir_hmmsearch + f"/{bn_hmm_target}_hmmsearch_T" + str(config['hmmsearch']['thresh_score'])
-    + '_all.names'
-)
-fn_hmm_hitnames_outgroup = (
-    dir_hmmsearch + f"/{bn_hmm_outgroup}_hmmsearch_T" + str(config['hmmsearch']['thresh_score'])
-    + '_all.names'
-)
-fn_outgroup_db_seqs = (
-    dir_hmmsearch + f"/{bn_hmm_outgroup}_hmmsearch_T" + str(config['hmmsearch']['thresh_score'])
-    + '_db.faa'
-)
-fn_outgroup_db_seqs_sub = (
-    dir_hmmsearch + f"/{bn_hmm_outgroup}_hmmsearch_T" + str(config['hmmsearch']['thresh_score'])
-    + f"_db_subn{config['subset_db_outgroups']['number']}.faa"
-)
+# Hmmsearch env
+dir_hmmsearch_env = f'{dir_hmmsearch_thresh}/env'
+bn_hmmsearch_env = dir_hmmsearch_env + "/{gene}/{batch}"
+fmt_table_hmm_env = bn_hmmsearch_env + ".tbl"
+fmt_table_hmm_domain_env = bn_hmmsearch_env + ".domain"
+fmt_stdout_hmm_env = bn_hmmsearch_env + ".stdout"
+fmt_hmm_hitnames_env = bn_hmmsearch_env + ".names"
+fmt_hmm_hitseqs_env = bn_hmmsearch_env + ".fasta"
+fn_env_hitnames_all = f'{dir_hmmsearch_env}/env_hitnames_all.names'
+fn_env_best_hit = f'{dir_hmmsearch_env}/env_best_hit.tsv'
 
 # Annotate custom genes
 fmt_custom_ann = config['dir_out'] + "/custom_annotation_tables/{batch}-custom_hmms.parquet"
 fn_custom_ann_tables_done = config['dir_out'] + "/custom_annotation_tables/done.txt"
 
 # Hmmsearch db
-dir_hmmsearch_db = config['dir_out'] + "/hmmsearch/db"
-fn_db_seqs_to_search = dir_hmmsearch + "/fastas_to_search/db_seqs_to_search.fasta"
-fn_hmm_db_hitnames_all = (
-    dir_hmmsearch + f"/{bn_hmm_genes}_hmmsearch_T" + str(config['hmmsearch']['thresh_score'])
-    + '_all.names'
-)
-fn_hmms_db_best_hit = dir_hmmsearch + f'/{bn_hmm_genes}_hmms_best_hit.tsv'
+dir_hmmsearch_db = f"{dir_hmmsearch_thresh}/db"
+bn_hmmsearch_db = dir_hmmsearch_db + "/{gene}/{batch}"
+fmt_table_hmm_db = bn_hmmsearch_db + ".tbl"
+fmt_table_hmm_domain_db = bn_hmmsearch_db + ".domain"
+fmt_stdout_hmm_db = bn_hmmsearch_db + ".stdout"
+fmt_hmm_hitnames_db = bn_hmmsearch_db + ".names"
+fmt_hmm_hitseqs_db = bn_hmmsearch_db + ".fasta"
+fn_db_hitseqs_all = f'{dir_hmmsearch_db}/db_hitseqs_all.fasta'
+fn_db_hitnames_all = f'{dir_hmmsearch_db}/db_hitnames_all.txt'
+fn_db_best_hit = f'{dir_hmmsearch_db}/db_best_hit.tsv'
 
 # Cluster db
-dir_clust_db = config['dir_out'] + '/cluster/db'
-fn_marf_hit_entry_ids = f'{dir_clust_db}/entry_id_map_marferret_mmdb.tsv'
+dir_clust_db = config['dir_out'] + f'/cluster/db/all_genes_except_outgroup'
+fn_marf_hit_entry_ids = f'{dir_clust_db}/entry_id_map_marferret.tsv'
 fn_iso_hit_entry_ids = f'{dir_clust_db}/entry_id_map_shiri_isolates.tsv'
+fn_mmdb_hit_entry_ids = f'{dir_clust_db}/entry_id_map_mmdb.tsv'
 fn_db_hit_entry_ids = f'{dir_clust_db}/entry_id_map_merged.tsv'
 fn_db_meta = f'{dir_clust_db}/metadata_merged.tsv'
-fn_db_hit_seqs = f'{dir_clust_db}/hmm_hit_seqs.faa'
-fn_db_hit_entry_ids_taxfilt = f'{dir_clust_db}/entry_id_map_merged_taxfilt.tsv'
+fn_db_hit_entry_ids_taxfilt = f'{dir_clust_db}/entry_id_map_merged_taxfilt.csv'
 fn_hit_names_prevalence = f'{dir_clust_db}/hit_names_prevalence.txt'
-fn_db_hit_seqs_target = f'{dir_clust_db}/hmm_hit_seqs_target.faa'
-dir_split_db_seqs_target = f'{dir_clust_db}/seqs_split'
-fmt_db_rep_seqs_target = f'{dir_clust_db}/clusters/{{gene}}/{{entry}}_rep_seq.fasta'
-fmt_db_clusters_target = f'{dir_clust_db}/clusters/{{gene}}/{{entry}}_cluster.tsv'
-fn_db_clusters_target_merge = f'{dir_clust_db}/clusters_target_merged.fasta'
-fn_db_rep_seqs_target_merge = f'{dir_clust_db}/rep_seqs_target_merged.fasta'
-fn_db_hit_seqs_outgroup = f'{dir_clust_db}/hmm_hit_seqs_outgroup.faa'
-fn_db_rep_seqs_outgroup = f'{dir_clust_db}/rep_seqs_outgroup.faa'
-fn_db_clusters_outgroup = f'{dir_clust_db}/clusters_outgroup.faa'
+fn_db_hit_seqs_target = f'{dir_clust_db}/hmm_hit_seqs_target.fasta'
+dir_split_db_seqs_entry_id = f'{dir_clust_db}/seqs_split/{{gene}}'
+fmt_split_db_seqs_entry_id = f'{dir_split_db_seqs_entry_id}/{{entry}}.fasta'
+ident = re.sub('0.','',str(config['cluster_db_seqs']['min_seq_id']))
+cov = re.sub('0.','',str(config['cluster_db_seqs']['coverage']))
+mode = config['cluster_db_seqs']['cov_mode']
+bn_db_clust = f'mmseqs2_i{ident}_c{cov}_mode{mode}'
+dir_clust_db_out = f'{dir_clust_db}/clusters/{bn_db_clust}'
+fmt_db_rep_seqs_entry = dir_clust_db_out + '/split/{gene}/{entry}/{gene}_{entry}_rep_seq.fasta'
+fmt_db_clusters_entry = dir_clust_db_out + '/split/{gene}/{entry}/{gene}_{entry}_cluster.tsv'
+fmt_db_rep_seqs_gene = dir_clust_db_out + '/gene_merge/{gene}_rep_seq.fasta'
+fmt_db_clusters_gene = dir_clust_db_out + '/gene_merge/{gene}_cluster.tsv'
+fn_db_rep_seqs_all = dir_clust_db_out + '/rep_seqs_all.fasta'
+fn_db_clusters_all = dir_clust_db_out + '/clusters_all.tsv'
+ident = re.sub('0.','',str(config['cluster_db_seqs']['min_seq_id']))
+cov = re.sub('0.','',str(config['cluster_db_seqs']['coverage']))
+mode = config['cluster_db_seqs']['cov_mode']
+bn_db_clust_outgroup = f'mmseqs2_i{ident}_c{cov}_mode{mode}'
+dir_clust_db_outgroup = config['dir_out'] + f'/cluster/db/{bn_hmm_outgroup}/{bn_db_clust_outgroup}'
+fn_db_hit_seqs_outgroup = f'{dir_clust_db_outgroup}/hmm_hit_seqs_outgroup.fasta'
+fn_db_rep_seqs_outgroup = f'{dir_clust_db_outgroup}/outgroup_rep_seq.fasta'
+fn_db_clusters_outgroup = f'{dir_clust_db_outgroup}/outgroup_cluster.tsv'
+
+# Prevalence figure
+dir_prevalence = f"{config['dir_out']}/prevalence_abundance"
+fn_prevalence_table = f'{dir_prevalence}/prevalence_table.csv'
+bn_prev_plot = f'{dir_prevalence}/plots/prevalence_abundance'
+fn_prevalence_fig_genome = f'{bn_prev_plot}_genome.pdf'
+fn_prevalence_fig_tsa = f'{bn_prev_plot}_tsa.pdf'
+fn_prevalence_fig_all = f'{bn_prev_plot}_all.pdf'
 
 # Cluster env
 dir_env_clust = config['dir_out'] + '/cluster/env'
@@ -542,11 +553,17 @@ fn_exp_seqs_clust_target_sub = (
 
 
 # Alignment
+bn_clust = f'db_{bn_db_clust}-outgroup_{bn_db_clust_outgroup}-env_{bn_env_clust}'
 dir_aln = (
     config['dir_out'] 
-    + f'/alignment/target_{bn_hmm_target}-db_{bn_clust_sub}-env_{bn_env_clust}-outgroup_{bn_hmm_outgroup}'
+    + f'/alignment/{bn_clust}'
     )
 fmt_crystal_seqs = config['dir_rcsb'] + '/{rcsb_id}.fasta'
+fn_db_rep_seqs_tree_target = f'{dir_aln}/seqs/db_rep_seqs_target.fasta'
+db_sub = config['subset_db_clusts']['pct']
+fn_db_rep_seqs_tree_target_sub = f'{dir_aln}/seqs/db_rep_seqs_target_sub_pct{db_sub}.fasta'
+out_sub = config['subset_db_outgroups']['number']
+fn_db_rep_seqs_outgroup_sub = f'{dir_aln}/seqs/db_rep_seqs_outgroup_sub_num{out_sub}.fasta'
 fn_db_crystal_seqs = dir_aln + '/db-env-exp-crystal-manual.fasta'
 fn_db_crystal_seqs_dedup = dir_aln + '/db-env-exp-crystal-manual.dedup.fasta'
 fn_db_crystal_seqs_dedup_removed = dir_aln + '/db-env-exp-crystal-manual.removed.fasta'
@@ -562,7 +579,7 @@ fn_trim_clip_dedup = fn_trim_clip + '.dedup'
 fn_trim_clip_dedup_map = fn_trim_clip_dedup + '.json'
 
 # Build DB Tree
-bn_backbone = f'backbone_{bn_hmm_genes}_{bn_clust_sub}'
+bn_backbone = f'backbone_{bn_hmm_target}_{bn_db_clust}'
 dir_tree = config['dir_out'] + f'/tree/backbone/{bn_backbone}'
 bn_tree = 'db-crystal-manual'
 fn_alignment_noenv = f'{dir_tree}/{bn_tree}.aln.trim_crystal.clipkit'
@@ -598,7 +615,7 @@ for gene in config['target_genes_for_env_placement']:
     bn_env_target += gene + '_'
 bn_env_target = bn_env_target.rstrip('_')
 dir_env_tree = config['dir_out'] + f'/tree/env_placement/{bn_backbone}/{bn_env_clust}/{bn_env_target}'
-bn_env_tree = f'env_{bn_env_target}-db_{bn_hmm_genes}-crystal-manual'
+bn_env_tree = f'{bn_clust}-crystal-manual'
 fn_env_aligned_mask = f'{dir_env_tree}/{bn_env_tree}_masked.aln'
 fn_env_aligned_mask_dedup = f'{fn_env_aligned_mask}.dedup'
 fn_env_aligned_mask_dedup_map = f'{fn_env_aligned_mask_dedup}.map'
@@ -618,7 +635,7 @@ for gene in config['target_genes_for_exp_placement']:
     bn_exp_target += gene + '_'
 bn_exp_target = bn_exp_target.rstrip('_')
 dir_exp_tree = config['dir_out'] + f'/tree/exp_placement/{bn_backbone}/{bn_exp_clust}/{bn_exp_target}'
-bn_exp_tree = f'exp_{bn_exp_target}-db_{bn_hmm_genes}-crystal-manual'
+bn_exp_tree = f'{bn_clust}-crystal-manual'
 fn_exp_aligned_mask_dedup_tfilt = f'{dir_exp_tree}/{bn_exp_tree}_masked.dedup.target_gene_filt'
 fn_exp_aligned_mask_dedup_tfilt_filt = f'{fn_exp_aligned_mask_dedup_tfilt}.short_long_filt'
 dir_exp_tree_raxml = f'{dir_exp_tree}/raxml'
@@ -638,7 +655,7 @@ dir_target_pl_tree = (
     config['dir_out'] 
     + f'/tree/target_placement/{bn_backbone}/exp_{bn_exp_clust}-env_{bn_env_clust}/{bn_target_pl}'
 )
-bn_target_pl_tree = f'expenv_{bn_target_pl}-db_{bn_hmm_genes}-crystal-manual'
+bn_target_pl_tree = f'{bn_clust}-crystal-manual'
 fn_target_aligned_mask_dedup_tfilt = f'{dir_target_pl_tree}/{bn_target_pl_tree}_masked.dedup.target_gene_filt'
 fn_target_aligned_mask_dedup_tfilt_filt = f'{fn_target_aligned_mask_dedup_tfilt}.short_long_filt'
 dir_target_pl_tree_raxml = f'{dir_target_pl_tree}/raxml'

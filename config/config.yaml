@@ -16,6 +16,7 @@ fn_db_tax: /mnt/nfs/projects/marferret/marmicrodb/MMDB_2024_04_14/MarFERReT.v1.1
 marferret:
   fn_aainfo: /mnt/nfs/projects/marferret/v1.1.1/data/MarFERReT.v1.1.1.proteins_info.tab.gz
   metadata: /mnt/nfs/projects/marferret/v1.1.1/data/MarFERReT.v1.1.1.metadata.csv
+  mmdb_metadata: resources/marferret_marmicrodb/MARMICRODB_catalog.tsv
 
 shiri_isolates:
   metadata: resources/metadata_custom_shiri.csv
@@ -66,6 +67,7 @@ dict_gene_hmmprofile:
   isip1: /scratch/bgrodner/Resources/custom_hmms/ISIP1.trimal025.aln.selex.hmm
   isip2: /scratch/bgrodner/Resources/custom_hmms/ISIP2.trimal025.aln.selex.hmm
   isip3: /scratch/bgrodner/Resources/custom_hmms/ISIP3.trimal025.aln.selex.hmm
+  fre: /scratch/bgrodner/Resources/KO_profiles/K00521.hmm
 
 genes_custom: 
   - fbp1 
@@ -84,6 +86,10 @@ ttaxnames:
 outgroup_genes: [
   btuF, desE, hmuT, fecB, btuF2, mtsA, yclQ, fhuD, fhuD2, htsA, znuA, 
   znuA2, psaA, mtnC, mtnC2
+]
+
+prevalence_genes: [
+  fbp1, isip1, fre, isip2, isip3
 ]
 
 annotate_custom_genes:
@@ -162,18 +168,18 @@ cluster_db_seqs:
   coverage: "0.50" # In quotes for better filenaming
   cov_mode: 1
   clust_mode: 2
-  threads: 16
-  mem_mb: 100000
-  runtime: 60
-
-cluster_db_seqs_outgroup:
-  min_seq_id: "0.90" # In quotes for better filenaming
-  coverage: "0.50" # In quotes for better filenaming
-  cov_mode: 1
-  clust_mode: 2
   threads: 1
   mem_mb: 1000
   runtime: 30
+
+cluster_db_seqs_outgroup:
+  min_seq_id: "0.95" # In quotes for better filenaming
+  coverage: "0.50" # In quotes for better filenaming
+  cov_mode: 1
+  clust_mode: 2
+  threads: 16
+  mem_mb: 100000
+  runtime: 60
 
 subset_db_clusts:
   pct: "100"  # in percentage points so to subset 10% give "10"
@@ -425,9 +431,9 @@ prevalence:
     - Pelagophyceae
 
   count_min: 0
-  count_min_gene: 'FBP1'
+  count_min_gene: 'fbp1'
 
-  label_leaves: True
+  label_leaves: False
   treelabels:
     - Haptophyta
     - Bacillariophyta
@@ -436,19 +442,22 @@ prevalence:
     - Chlorophyta
     - Pelagophyceae  
 
-  markersize: 3
-  dict_dtp_marker: {
-    TSA: ">",
-    SAG: "o"
+
+  dict_dtp_color: {
+    genome: 'k',
+    TSA: [0.55,0.55,0.55],
+    SAG: "r",
+    MAG: "b",
   }
-
-  dict_source_markercolor: {
-    marferret: "k",
-    shiri_isolates: "m"
+  dict_source_marker: {
+    shiri_isolates: ">"
   }
+  markersize: 2
 
 
-  figsize: [3,4]
+  figsize_all: [2.5,7.5]
+  figsize_genome: [2.5,4]
+  figsize_tsa: [2.5,9.6]
   width_ratios: [1,1]
   wspace: 0.01
   ft0: 6
@@ -460,6 +469,8 @@ prevalence:
   max_count: 10 # none if no limit
 
   cmap: plasma
+  bad_col: [0.55,0.55,0.55]
+  zero_col: [0.4,0.4,0.4]
   heatmap_whitespace_width: 2
   cbar_lab: "Number of Copies"
   cbar_shrink: 0.25

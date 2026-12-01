@@ -19,62 +19,58 @@ rule get_crystal_struct_seqs:
         2> {log:q}
         """
 
+rule get_db_clusts_tree_target:
+    input:
+        fns_seqs = lambda w: outputs_cluster_db_seqs_target(w, which='clusters', genes=TGENES)
+    output:
+        fn_db_rep_seqs_tree_target,
+    shell:
+        """
+        cat {input.fns_seqs:q} > {output:q}
+        """
+
 
 rule subset_db_clusts:
     input:
-        fn_db_rep_seqs,
+        fn_db_rep_seqs_tree_target,
     output:
-        fn_db_rep_seqs_sub,
+        fn_db_rep_seqs_tree_target_sub,
     params:
         pct = float(config['subset_db_clusts']['pct']) / 100,
     conda:
         "../envs/seqkit.yaml"
     shell:
         """
-        seqkit sample -p {params.pct} {input:q} > {output:q}
+        if [[ {params.pct} == 100 ]]; then
+            cat {input:q} > {output:q}
+        else
+            seqkit sample -p {params.pct} {input:q} > {output:q}
+        fi
         """
 
-rule get_outgroup_db_seqs:
+rule subset_outgroup_db_clusts:
     input:
-        fns_hitnames = get_fns_hmm_hitnames_nontarget,
-        fn_db_seqs = config['path_database'],
+        fn_db_rep_seqs_outgroup,
     output:
-        fn_outgroup_db_seqs,
-    log:
-        "logs/get_outgroup_db_seqs.log"
-    benchmark:
-        "benchmarks/get_outgroup_db_seqs.benchmark.txt"
-    threads: 4
-    conda:
-        "../envs/seqkit.yaml"
-    shell:
-        """
-        seqkit grep -j {threads} \
-            -f <(cat {input.fns_hitnames:q}) \
-            {input.fn_db_seqs:q} \
-            > {output:q} \
-            2> {log:q}
-        """
-    
-rule subset_outgroup_db_seqs:
-    input:
-        fn_outgroup_db_seqs,
-    output:
-        fn_outgroup_db_seqs_sub,
+        fn_db_rep_seqs_outgroup_sub,
     params:
         num = config['subset_db_outgroups']['number'],
     conda:
         "../envs/seqkit.yaml"
     shell:
         """
-        seqkit sample -n {params.num} {input:q} > {output:q}
+        if [[ {params.pct} == 100 ]]; then
+            cat {input:q} > {output:q}
+        else
+            seqkit sample -n {params.num} {input:q} > {output:q}
+        fi
         """
 
 
 rule merge_seqs_to_align:
     input:
-        fn_db_rep_seqs_sub,
-        fn_outgroup_db_seqs_sub,
+        fn_db_rep_seqs_tree_target_sub,
+        fn_db_rep_seqs_outgroup_sub,
         get_fn_env_seqs_clust_target,
         get_fn_exp_seqs_clust_target,
         expand(fmt_crystal_seqs, rcsb_id=config['rcsb_ids']),

@@ -11,3 +11,5 @@ dependencies:
   - conda-forge::python-duckdb=1.2.2
   - conda-forge::duckdb-cli=1.2.2
   - conda-forge::tqdm=4.67.1
+  - conda-forge::brotli-python=1.2.1
+

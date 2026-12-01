@@ -2,8 +2,8 @@
 rule get_nonenv_seqs_from_alignment:
     input: 
         aln = fn_trim_clip_dedup,
-        db = fn_db_rep_seqs,
-        outgroup = fn_outgroup_db_seqs_sub,
+        db = fn_db_rep_seqs_tree_target_sub,
+        outgroup = fn_db_rep_seqs_outgroup_sub,
         crystal = expand(fmt_crystal_seqs, rcsb_id=config['rcsb_ids']),
         manual = glob.glob(config['dir_ref_man'] + '/*'),
     output:

@@ -3,7 +3,7 @@ rule get_fasta_from_parquet:
     input:
         fmt_seqs_parquet,
     output:
-        temp(fmt_seqs_fasta),
+        temp(fmt_seqs_to_search),
     params: 
         script=config['dir_scripts'] + "/parquet2fasta.py",
     log:
@@ -31,13 +31,13 @@ rule get_fasta_from_parquet:
 
 rule hmmsearch_env:
     input:
-        fn_seqs = fmt_seqs_fasta,
+        fn_seqs = fmt_seqs_to_search,
         fn_hmm = lambda w: config['dict_gene_hmmprofile'][w.gene],
     output:
-        fn_table_hmm = fmt_table_hmm,
-        fn_table_hmm_domain = fmt_table_hmm_domain,
-        fn_stdout_hmm = temp(fmt_stdout_hmm),
-        fn_hmm_hitnames = fmt_hmm_hitnames,
+        fn_table_hmm = fmt_table_hmm_env,
+        fn_table_hmm_domain = fmt_table_hmm_domain_env,
+        fn_stdout_hmm = temp(fmt_stdout_hmm_env),
+        fn_hmm_hitnames = fmt_hmm_hitnames_env,
     params:
         thresh_score = config['hmmsearch']['thresh_score']
     log:
@@ -140,9 +140,9 @@ rule hmmsearch_env:
 
 rule merge_hmmsearch_env_headers:
     input:
-        expand(fmt_hmm_hitnames, gene=config['genes_custom'], batch=BATCHES),
+        expand(fmt_hmm_hitnames_env, gene=config['genes_custom'], batch=BATCHES),
     output:
-        fn_hmm_env_hitnames_all,
+        fn_env_hitnames_all,
         # fn_hmm_hitnames_all
     shell:
         "cat {input:q} > {output:q}" 
@@ -150,9 +150,9 @@ rule merge_hmmsearch_env_headers:
 
 rule get_hmms_best_hit:
     input:
-        expand(fmt_table_hmm, gene=GENES_TREE, batch=BATCHES),
+        expand(fmt_table_hmm_env, gene=GENES_TREE, batch=BATCHES),
     output:
-        fn_hmms_best_hit,
+        fn_env_best_hit,
     log:
         "logs/get_hmms_best_hit.log"
     params: 

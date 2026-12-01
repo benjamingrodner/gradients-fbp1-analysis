@@ -2,7 +2,7 @@
 rule annotate_custom_hmms:
     input:
         fn_ann_parquet = fmt_bigtable,
-        fns_tbl = [fmt_table_hmm.format(gene=g, batch='{batch}') for g in config['genes_custom']]
+        fns_tbl = [fmt_table_hmm_env.format(gene=g, batch='{batch}') for g in config['genes_custom']]
     output:
         fn_custom_ann = fmt_custom_ann,
     conda: 
@@ -13,7 +13,7 @@ rule annotate_custom_hmms:
         runtime=config['get_fasta_from_parquet']['runtime'],
     params:
         script=config['dir_scripts'] + "/annotate_custom_hmms.py",
-        regex = fmt_table_hmm.format(gene=r'(?P<gene>.+)', batch=r'(?P<batch>.+)'),
+        regex = fmt_table_hmm_env.format(gene=r'(?P<gene>.+)', batch=r'(?P<batch>.+)'),
         join_key = config['annotate_custom_genes']['join_key'],
         col_6tr = config['annotate_custom_genes']['col_6tr']
     shell:

@@ -17,14 +17,16 @@ conda activate snakemake_host
 snakemake \
     --snakefile workflow/Snakefile \
     --configfile config/config.yaml \
-    --jobs 8 \
+    --jobs 1 \
     --use-conda \
     --printshellcmds \
     --rerun-incomplete \
     --rerun-triggers mtime \
-    -R plot_exp_foldchange \
+    -R plot_prevalence_fig_genome plot_prevalence_fig_tsa plot_prevalence_fig_all \
     -p \
     --
+    # --touch \
+
 
     # -R merge_counts_fromauthor_and_downloaded merge_salmon_counts rename_exp_assemblies \
 

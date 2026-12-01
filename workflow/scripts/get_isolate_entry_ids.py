@@ -4,14 +4,12 @@ from glob import glob
 import os
 import re
 from collections import defaultdict
+import argparse
 
 @click.command()
-@click.option(
-    '-i', '--input-fns',
-    required=True,
-    multiple=True,
-    type=click.Path(exists=True),
-    help=''
+@click.argument(
+    'input_fns',
+    nargs=-1,
 )
 @click.option(
     '-o', '--output-fn',
@@ -26,20 +24,22 @@ def build_entry_id_map(input_fns, output_fn):
     for fn in input_fns:
         with open(fn, 'r') as f:
             lines = f.read().splitlines()
-        aa_ids += lines
+            for c in lines:
+                m = re.search(r'^(.+)_TRINITY.+$', c)
+                if m is not None:
+                    eid = m.group(1).rstrip('_RF')
+                    entry_ids.append(eid)
+                    aa_ids.append(c)
+            
 
-        d, bn = os.path.split(fn)
-        d, gene = os.path.split(d)
-        entry_id = re.search(rf"(.+)_{gene}.names", bn).group(1)
-        entry_id = entry_id.rstrip("_RF")
-        entry_ids += [entry_id]*len(lines)
-
-        dict_gene_names[gene] += lines
-
-    df = pd.DataFrame(zip(aa_ids, entry_ids), columns=['aa_ids','entry_ids'])
+    df = pd.DataFrame(zip(aa_ids, entry_ids), columns=['aa_id','entry_id'])
     df['source_defline'] = ''
+    df['source'] = 'shiri_isolates'
     
-    df.to_csv(output_fn, index=False, sep='\t')
+    (
+        df[['aa_id','entry_id','source_defline','source']]
+        .to_csv(output_fn, index=False, sep='\t')
+    )    
 
     
     return df

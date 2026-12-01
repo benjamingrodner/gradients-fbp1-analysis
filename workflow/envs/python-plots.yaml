@@ -1,3 +1,4 @@
+name: python-plots
 channels:
   - conda-forge
 dependencies:
@@ -12,3 +13,4 @@ dependencies:
   - conda-forge::duckdb-cli=1.2.2
   - conda-forge::tqdm=4.67.1
   - conda-forge::seaborn=0.13.2
+  - conda-forge::brotli-python=1.2.1
