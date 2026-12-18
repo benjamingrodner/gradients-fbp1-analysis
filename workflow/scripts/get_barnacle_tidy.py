@@ -4,12 +4,12 @@
 ### Prompt
 # Please write a python script that does the following:
 # - Loads a parquet file using ibis with duckdb
-# - Loads a config yaml 
+# - Loads a config yaml
 # - Loads a text file as a list of strings
-# - For values in the parquet column 'target_id' that match values in the text file, set the value in the parquet column ''KO" as "FBP1" 
+# - For values in the parquet column 'target_id' that match values in the text file, set the value in the parquet column ''KO" as "FBP1"
 # - Subset the parquet file to only those rows where the "phylum" column is one of ['Bacillariophyta','Haptophyta','Chlorophyta'] or the "class" column is one of ['Pelagophyceae','Dinophyceae'].
 # - Group the subset rows by the phylum column for ['Bacillariophyta','Haptophyta','Chlorophyta'] rows and by the class column for ['Pelagophyceae','Dinophyceae']. The within those groups, group the rows by the "KO" column, summing the values in columns that are not ['taxid','domain','kingdom','phylum','class','order','family','genus','species','KO','score','target_id_right ','contig_name_6tr','target_id'].
-# - Using those groupings make a dataframe with columns "taxname" for the first grouping and "KO" for the second grouping and then all the summed columns. 
+# - Using those groupings make a dataframe with columns "taxname" for the first grouping and "KO" for the second grouping and then all the summed columns.
 # - Now convert this dataframe into "tidy" format with columns "taxname", "KO", "sample" (where a value in this column is a summed column name), "counts" (where a value in this column is the summed value for that column name).
 # - Write this dataframe to a csv
 # Use click arguments for inputs and add options for setting the number of threads and memory in ibis
@@ -25,46 +25,73 @@ import pandas as pd
 import yaml
 import re
 
+
 @click.command()
 @click.option(
-    '--parquet-file', '-p', 
-    required=True, 
-    type=click.Path(exists=True, dir_okay=False), 
-    help='Path to the input Parquet file.'
+    "--parquet-file",
+    "-p",
+    required=True,
+    type=click.Path(exists=True, dir_okay=False),
+    help="Path to the input Parquet file.",
 )
 @click.option(
-    '--config-file', '-c', 
-    required=True, 
-    type=click.Path(exists=True, dir_okay=False), 
-    help='Path to the YAML configuration file.'
+    "--config-file",
+    "-c",
+    required=True,
+    type=click.Path(exists=True, dir_okay=False),
+    help="Path to the YAML configuration file.",
 )
 @click.option(
-    '--target-gene-ids', '-t', 
-    required=True, 
-    type=click.Path(exists=True, dir_okay=False), 
-    help='Path to the text file containing target IDs (one per line).'
+    "--tensor_name",
+    "-w",
+    required=True,
+    type=str,
+    help='Key to get params for tensor from config["dict_tensors"]',
 )
 @click.option(
-    '--metadata-file', '-m', 
-    required=True, 
-    type=click.Path(exists=True, dir_okay=False), 
-    help='Path to the text file containing metadata for counts columns.'
+    "--target-gene-ids",
+    "-t",
+    required=False,
+    default=None,
+    type=click.Path(exists=True, dir_okay=False),
+    help="Path to the text file containing target IDs (one per line).",
 )
 @click.option(
-    '--output-file', '-o', 
-    required=True, 
-    type=click.Path(writable=True), 
-    help='Path where the final tidy CSV will be saved.'
+    "--metadata-file",
+    "-m",
+    required=True,
+    type=click.Path(exists=True, dir_okay=False),
+    help="Path to the text file containing metadata for counts columns.",
 )
 @click.option(
-    '--threads', type=int, default=None,
-    help='Number of threads for DuckDB execution. Defaults to system maximum.'
+    "--output-file",
+    "-o",
+    required=True,
+    type=click.Path(writable=True),
+    help="Path where the final tidy CSV will be saved.",
 )
 @click.option(
-    '--memory', type=str, default=None,
-    help='Memory limit for DuckDB (e.g., "8GB", "500MB"). Defaults to system maximum.'
+    "--threads",
+    type=int,
+    default=None,
+    help="Number of threads for DuckDB execution. Defaults to system maximum.",
 )
-def main(parquet_file, config_file, target_gene_ids, metadata_file, output_file, threads, memory):
+@click.option(
+    "--memory",
+    type=str,
+    default=None,
+    help='Memory limit for DuckDB (e.g., "8GB", "500MB"). Defaults to system maximum.',
+)
+def main(
+    parquet_file,
+    config_file,
+    tensor_name,
+    target_gene_ids,
+    metadata_file,
+    output_file,
+    threads,
+    memory,
+):
     """
     Process taxonomic data using Ibis (DuckDB) and Pandas.
     Filters, updates, aggregates, and transforms data into a tidy format.
@@ -76,22 +103,20 @@ def main(parquet_file, config_file, target_gene_ids, metadata_file, output_file,
         click.echo(" -> Loading configuration and input text files...")
         with open(config_file, "r") as f:
             config = yaml.safe_load(f)
-        
-        with open(target_gene_ids, "r") as f:
-            target_ids = [line.strip() for line in f if line.strip()]
-            
+        tprms = config["dict_tensors"][tensor_name]
+        if target_gene_ids is not None:
+            with open(target_gene_ids, "r") as f:
+                target_ids = [line.strip() for line in f if line.strip()]
+
     except Exception as e:
         click.echo(f"❌ Error loading input files: {e}", err=True)
         sys.exit(1)
 
     # 2. Setup Ibis Backend with DuckDB and resource limits
     click.echo(" -> Connecting to DuckDB backend via Ibis...")
-    
+
     # Passing specific configurations directly to DuckDB backend setup
-    con = ibis.duckdb.connect(
-        threads=threads,
-        memory_limit=memory
-    )
+    con = ibis.duckdb.connect(threads=threads, memory_limit=memory)
 
     # Print confirmed limits if user provided them
     if threads:
@@ -105,29 +130,31 @@ def main(parquet_file, config_file, target_gene_ids, metadata_file, output_file,
         click.echo(f"❌ Error reading Parquet file: {e}", err=True)
         sys.exit(1)
 
-    # 3. Data Transformation 
+    # 3. Data Transformation
 
     # target gene naming
-    tg_map = [(t[config['contig_colname']].isin(target_ids), config['target_gene_name'])]
-    tg_mutate = {
-        config['ko_colname']: ibis.cases( # Add ko name for target gene
-            *tg_map, else_=t[config['ko_colname']]
-        )
-    }
-    tn_map = [] # taxonomic level and taxa to include
-    for tax, inlist in config['dict_tax_include'].items():
+    if target_gene_ids is not None:
+        tg_map = [
+            (t[config["contig_colname"]].isin(target_ids), config["target_gene_name"])
+        ]
+        tg_mutate = {
+            config["ko_colname"]: ibis.cases(  # Add ko name for target gene
+                *tg_map, else_=t[config["ko_colname"]]
+            )
+        }
+        t = t.mutate(**tg_mutate)
+
+    # taxonomic level and taxa to include
+    tn_map = []
+    for tax, inlist in tprms["dict_tax_include"].items():
         tn_map.append((t[tax].isin(inlist), t[tax]))
 
-    tn_mutate = {
-        config['new_tax_colname']: ibis.cases(*tn_map, else_=None)
-    }
+    tn_mutate = {config["new_tax_colname"]: ibis.cases(*tn_map, else_=None)}
 
     click.echo(" -> Updating 'KO' column and applying taxonomic filters...")
-    t_subset = t.mutate(
-        **tg_mutate
-    ).mutate( # new column for taxon grouping
-        **tn_mutate
-    ).drop_null([config['new_tax_colname']]) # Filter for target taxa only
+    t_subset = t.mutate(**tn_mutate).drop_null(  # new column for taxon grouping
+        [config["new_tax_colname"]]
+    )  # Filter for target taxa only
 
     # target_phyla = config['target_phyla']
     # target_classes = config['target_classes']
@@ -141,16 +168,21 @@ def main(parquet_file, config_file, target_gene_ids, metadata_file, output_file,
     #     taxname=ibis.cases(*tn_map, else_=None)
     # ).drop_null(subset=['taxname'])
 
-    sum_cols = [col for col in t_subset.columns if col not in config['sum_exclude_cols']]
-    
+    sum_cols = [
+        col for col in t_subset.columns if col not in config["sum_exclude_cols"]
+    ]
+
     if not sum_cols:
-        click.echo("❌ Error: No valid numeric columns found to sum after exclusions.", err=True)
+        click.echo(
+            "❌ Error: No valid numeric columns found to sum after exclusions.",
+            err=True,
+        )
         sys.exit(1)
 
     # Build aggregations dictionary dynamically
     aggs = {col: t_subset[col].sum() for col in sum_cols}
     grouped_expr = t_subset.group_by(
-        [config['new_tax_colname'], config['ko_colname']]
+        [config["new_tax_colname"], config["ko_colname"]]
     ).aggregate(**aggs)
 
     # 5. Execution and Tidy Transformation (Pandas)
@@ -163,51 +195,81 @@ def main(parquet_file, config_file, target_gene_ids, metadata_file, output_file,
 
     tidy_df = pd.melt(
         wide_df,
-        id_vars=[config['new_tax_colname'], config['ko_colname']],
+        id_vars=[config["new_tax_colname"], config["ko_colname"]],
         value_vars=sum_cols,
-        var_name='kallisto_fn',
-        value_name=config['counts_colname']
+        var_name=config["values_merge_colname"],
+        value_name=config["counts_colname"],
     )
 
     # Get sample name and rep from metadata
     meta = pd.read_csv(metadata_file)
-    meta_sub = meta[config['metadata_columns']]
-
-    tidy_df = tidy_df.merge(meta_sub, 
-        how='left', 
-        left_on=config['values_merge_colname'],
-        right_on=config['meta_merge_colname'],
+    meta_sub = meta[config["metadata_columns"]]
+    tidy_df = tidy_df.merge(
+        meta_sub,
+        how="left",
+        left_on=config["values_merge_colname"],
+        right_on=config["meta_merge_colname"],
     )
-    
-    samples, filts, reps = [],[],[]
-    for sr in tidy_df[config['sample_filt_rep_colname']]:
-        match = re.search(config['sample_filt_rep_regex'], sr)
 
-        samples.append(match.group('sample'))
-        filts.append(match.group('filt'))
-        reps.append(match.group('rep'))
-    
-    tidy_df[config['sample_colname']] = samples
-    tidy_df[config['filt_colname']] = filts
-    tidy_df[config['rep_colname']] = reps
+    samples, filts, reps = [], [], []
+    for sr in tidy_df[config["sample_filt_rep_colname"]].values:
+        match = re.search(config["sample_filt_rep_regex"], sr)
+        match2 = re.search(config["sample_rep_regex"], sr)
+        if match:
+            samples.append(match.group("sample"))
+            filts.append(match.group("filt"))
+            reps.append(match.group("rep"))
+        elif match2:
+            samples.append(match2.group("sample"))
+            filts.append("0.2um")
+            reps.append(match2.group("rep"))
+        else:
+            raise ValueError(f"Could not match regex to sample id {sr}")
 
+    tidy_df[config["sample_colname"]] = samples
+    tidy_df[config["filt_colname"]] = filts
+    tidy_df[config["rep_colname"]] = reps
+
+    tidy_df[config["trl_colname"]] = (
+        tidy_df[config["counts_colname"]] * tidy_df[config["norm_colname"]]
+    )
     # Sum between filters
-    tidy_df[config['trl_colname']] = (
-        tidy_df[config['counts_colname']] * tidy_df[config['norm_colname']]
-    )
-    tidy_df_grp = tidy_df.groupby([
-        config['new_tax_colname'], config['ko_colname'], 
-        config['sample_colname'], config['rep_colname'],
-    ])[config['trl_colname']].sum().reset_index()
-
+    if not tprms["filtsize_to_tax"]:
+        tidy_df_grp = (
+            tidy_df.groupby(
+                [
+                    config["new_tax_colname"],
+                    config["ko_colname"],
+                    config["sample_colname"],
+                    config["rep_colname"],
+                ]
+            )[config["trl_colname"]]
+            .sum()
+            .reset_index()
+        )
+    # Filter size to taxon
+    else:
+        tidy_df[config["new_tax_colname"]] = (
+            tidy_df[config["new_tax_colname"]] + "_" + tidy_df[config["filt_colname"]]
+        )
+        tidy_df_grp = tidy_df[
+            [
+                config["new_tax_colname"],
+                config["ko_colname"],
+                config["sample_colname"],
+                config["rep_colname"],
+                config["trl_colname"],
+            ]
+        ]
     # 6. Exporting Results
     try:
         click.echo(f" -> Saving final output to: {output_file}")
         tidy_df_grp.to_csv(output_file, index=False)
-        click.echo("🎉 Pipeline finished successfully!")
+        click.echo("🎉 ran successfully!")
     except Exception as e:
         click.echo(f"❌ Error saving output CSV: {e}", err=True)
         sys.exit(1)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

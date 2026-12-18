@@ -789,4 +789,10 @@ dir_exp_deseq = f'{dir_exp_counts_clust}/stats'
 dir_exp_deseq_plot = f'{dir_exp_counts_clust}/horizontal_barplots'
 fn_deseq_done = f'{dir_exp}/deseq_done.txt'
 
-
+# Barnacle
+dir_barnacle = config['dir_out'] + '/barnacle'
+dir_barnacle_tidy = f'{dir_barnacle}/tidy_tables'
+fmt_barnacle_tidy = f'{dir_barnacle_tidy}/tmp/{{tensor}}/{{batch}}-barnacle_tidy.csv'
+fmt_barnacle_merge_tidy = f'{dir_barnacle_tidy}/{{tensor}}-barnacle_tidy.csv'
+fn_edited_metadata = f'{dir_barnacle_tidy}/metadata_edited.csv'
+fn_barnacle_metadata = f'{dir_barnacle_tidy}/barnacle_metadata.csv'

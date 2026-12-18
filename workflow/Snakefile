@@ -22,6 +22,7 @@ include: "rules/experiment_downloads.smk"
 include: "rules/experiment_read_prep.smk"
 include: "rules/experiment_quant.smk"
 include: "rules/deseq.smk"
+include: "rules/build_barnacle_tidy.smk"
 
 rule all:
     input:

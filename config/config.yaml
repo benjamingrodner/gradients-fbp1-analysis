@@ -480,17 +480,45 @@ prevalence:
 
 
 build_barnacle_tidy:
-  fn_metadata: /scratch/bgrodner/metaT_data/old_pipeline_chris_parquets/metadata.csv
   batches_to_run: [
-      "G1PA",
-      "G2PA",
-      "G3PA.UW",
+    # 'g1-st-am-ns',
+    'g1-st-am-pa',
+    'g2-st-am-ns',
+    'g2-st-am-pa',
+    # 'g3-uw-am-ns',
+    'g3-uw-am-pa',
+    'g3-uw-pm-pa',
+    'g3-diel-pa',
   ]
   contig_colname: target_id
-  target_gene_name: FBP1
-  dict_tax_include:
-    phylum: ["Bacillariophyta", "Haptophyta", "Chlorophyta"]
-    class: ["Pelagophyceae", "Dinophyceae"]
+  target_gene_name: None
+  dict_tensors:
+    pelagophyceae_splitfilt:
+      dict_tax_include:
+        class: ["Pelagophyceae"]
+      filtsize_to_tax: True # if True, different sizes become different taxa e.g. Haptophyta_0.2 and Haptophyta_3,
+                          # if False, merge counts across filters
+    dinophyceae_splitfilt:
+      dict_tax_include:
+        class: ["Dinophyceae"]
+      filtsize_to_tax: True # if True, different sizes become different taxa e.g. Haptophyta_0.2 and Haptophyta_3,
+                          # if False, merge counts across filters
+    chlorophyta_splitfilt:
+      dict_tax_include:
+        phylum: ["Chlorophyta"]
+      filtsize_to_tax: True # if True, different slsizes become different taxa e.g. Haptophyta_0.2 and Haptophyta_3,
+                          # if False, merge counts across filters
+    haptophyta_splitfilt:
+      dict_tax_include:
+        phylum: ["Haptophyta"]
+      filtsize_to_tax: True # if True, different sizes become different taxa e.g. Haptophyta_0.2 and Haptophyta_3,
+                          # if False, merge counts across filters
+    bacillariophyta_splitfilt:
+      dict_tax_include:
+        phylum: ["Bacillariophyta"]
+      filtsize_to_tax: True # if True, different sizes become different taxa e.g. Haptophyta_0.2 and Haptophyta_3,
+                          # if False, merge counts across filters
+
   ko_colname: KO
   counts_colname: counts
 
@@ -500,7 +528,8 @@ build_barnacle_tidy:
           "taxid", "domain", "kingdom", "phylum", "class", "order", 
           "family", "genus", "species", "KO", "KO_definition","score", 
           "target_id_right", "contig_name_6tr", "target_id", "taxname",
-          "length"
+          "length","target_id_6tr_kofam","target_id_6tr_diamond","eval_taxid",
+          "eval_ko","eval_score","score_ko"
       ]
 
 
@@ -511,7 +540,8 @@ build_barnacle_tidy:
   ]
 
   sample_filt_rep_colname: SampleID
-  sample_filt_rep_regex: '^(?P<sample>.+)\.(?P<filt>0\.2um|3um)\.(?P<rep>\w)$'
+  sample_filt_rep_regex: '^(?P<sample>.+)\.(?P<filt>0\.2um|3um)\.(?P<rep>\w+)$'
+  sample_rep_regex: '^(?P<sample>.+)\.(?P<rep>\w+)$'
   sample_colname: sample
   filt_colname: filt
   rep_colname: rep
@@ -519,3 +549,7 @@ build_barnacle_tidy:
   trl_colname: transcripts_per_liter
 
   batch_colname: batch_meta
+
+  threads: 8
+  mem_mb: 100000
+
