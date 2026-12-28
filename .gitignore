@@ -7,3 +7,9 @@ benchmarks/
 logs/
 .DS_Store
 ._.DS_Store
+
+# Local development and agent configuration
+/.codex/
+/.devcontainer/
+/.aws/
+/.agents/
