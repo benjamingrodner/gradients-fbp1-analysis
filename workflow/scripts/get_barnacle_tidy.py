@@ -102,7 +102,7 @@ def main(
     try:
         click.echo(" -> Loading configuration and input text files...")
         with open(config_file, "r") as f:
-            config = yaml.safe_load(f)
+            config = yaml.safe_load(f)['build_barnacle_tidy']
         tprms = config["dict_tensors"][tensor_name]
         if target_gene_ids is not None:
             with open(target_gene_ids, "r") as f:

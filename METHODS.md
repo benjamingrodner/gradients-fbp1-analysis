@@ -36,3 +36,41 @@ Before substantive analysis changes, document and reconcile the following with t
 No workflow, statistical tests, or simulations were run for this documentation-only initialization. Raw data and existing results were not modified. Git status could not be inspected because `.git` does not point to a valid repository; no Git diff or historical provenance check was possible.
 
 See `PLANS.md` for pending work and `DECISIONS.md` for the initialization decision.
+
+## Exploratory transcript abundance figures (2026-12-28)
+
+Approved and implemented in `workflow/scripts/plot_transcript_abundance.py`. For each sample, replicate and taxname suffix (0.2um or 3um), plot latitude in degrees against 100 times the sum of transcripts_per_liter matching the exact KO label divided by the sum across all supplied rows in that group. The denominator includes unannotated rows and is specific to the taxa in the input. Replicates remain separate. No inference or random sampling is performed.
+
+Match SampleID to sample.fraction.rep and read Latitude.dec. For 0.2um only, allow sample.rep when Filter.um confirms 0.2, following get_barnacle_tidy.py. Require unique matches, valid latitude, finite nonnegative measurements, positive totals and explicit gene rows. Missing measurements halt processing pending a handling decision. No imputation or exclusions are approved.
+
+Python 3.14.7 synthetic checks verified 25% and zero shares, with errors for duplicate or missing metadata, zero totals, nonfinite values and absent gene rows. Rendering remains unverified. Matplotlib 3.10.9 is pinned in workflow/envs/python-plots.yaml.
+
+### Centered batch profiles (2026-12-28, supersedes the missing-data rule above)
+
+Approved and implemented in `workflow/scripts/plot_transcript_abundance.py`. Retain the sample join and percentage denominator above. Use only configured metadata batches, subtracting each reference latitude in degrees from Latitude.dec. Within each sample, replicate and full taxname, sum exact KO matches. Treat blank, NA, NaN, null and N/A abundances and absent target or reference KOs within observed groups as zero. This equates missing expression with non-detection and can lower totals and reference medians. It does not create entirely absent samples or replace missing metadata.
+
+For target sum T, total S and median M of configured single-copy KO sums (including zeros), plot 100 T/S for S > 0 and log₂(T) − log₂(M) for positive T and M. No pseudocount. Dots show individual observations. At each exact centered latitude within batch, lines show geometric mean percentages (zero if any defined percentage is zero) and arithmetic mean of defined log₂ ratios. Undefined values have no dot and contribute no weight. Lines break at locations with no defined values. These descriptive summaries may preferentially represent detected samples.
+
+The non-detection CSV per gene and taxname reports each missing input record with target and total, undetected references with target and median, and metric-specific zero targets or denominators. Multiple events may describe one sample. Record numbers start at 2 after the header. Configured axis limits can clip points without changing calculations. See DEC-2026-12-28-003 and PLANS.md for validation.
+
+### Combined size fractions (2026-12-28)
+
+Approved and implemented in combine_fractions in workflow/scripts/plot_transcript_abundance.py. Pair observed 0.2um and 3um groups by base taxname, batch, sample and replicate. Conflicting latitudes raise an error. Assuming the fractions represent additive transcript concentrations, sum their totals and each KO separately before applying the percentage and log₂ formulas above. The reference median is taken across summed KOs. This assumption has not been independently validated.
+
+Keep the individual profiles. Exclude singletons only from combined profiles and record the observed ID and missing fraction once for both metrics. Combined numerator and denominator are unavailable and left blank. Paired audit IDs list small then large separated by a vertical bar. Samples absent from both fractions cannot be identified from the tidy table.
+
+### Exploratory local time series (2026-12-28)
+
+Approved and implemented in workflow/scripts/plot_transcript_abundance.py with --time-series. Parse Datetime.local as %Y-%m-%d %H:%M:%S or %m/%d/%y %H:%M, without timezone conversion or binning. Invalid timestamps and conflicting times within paired fractions halt processing. Retain latitude in audits and use local time instead of centered latitude as the plotting coordinate. No latitude center is required.
+
+Within each batch and fraction profile, plot replicate values against local time. Apply the existing geometric percentage and arithmetic log₂ summaries at each exact timestamp and connect means chronologically. Lines describe observed sampling times without fitting a temporal model. Non-detection and fraction pairing follow DEC-2026-12-28-003 and -004.
+
+### Shared latitude centers (2026-12-28)
+
+Approved and implemented. Subtract 33°, 37° or 36.2° for g1, g2 or g3 respectively, using the prefix before the first hyphen. Styles use the same prefix. Full batch IDs still define separate profiles and fraction pairs. Temporal plots remain independent of latitude centers.
+
+### Barnacle input preparation (2026-12-29)
+
+The user changed the tidy input to fmt_custom_ann, the output of annotate_custom_hmms. Custom KO assignments can change gene-level abundances relative to the original annotation table. This upstream change has not been validated on raw parquet data. The tidy script reads build_barnacle_tidy from the project YAML.
+
+The shell-invoked get_edited_metadata.py and get_barnacle_metadata.py preserve the existing sample parsing, single-digit rexp extraction and sample/replicate/batch deduplication. The merge requires matching ordered CSV headers across all batches, ignoring CRLF versus LF, before emitting a single header and concatenating data rows. This checks column compatibility only, without validating data types or individual row widths.

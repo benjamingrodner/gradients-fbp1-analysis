@@ -13,3 +13,4 @@ logs/
 /.devcontainer/
 /.aws/
 /.agents/
+/.plot-cache/

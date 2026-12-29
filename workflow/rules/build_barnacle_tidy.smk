@@ -1,6 +1,7 @@
 rule get_barnacle_tidy:
     input:
-        fmt_bigtable,
+        parquet = fmt_custom_ann,
+        metadata = config['metadata_metat'],
     output:
         temp(fmt_barnacle_tidy),
     threads: config['build_barnacle_tidy']['threads']
@@ -13,18 +14,19 @@ rule get_barnacle_tidy:
     conda:
         "../envs/python.yaml"
     params:
-        metadata = config['metadata_metat'],
+        cfg = config['fn_config'],
+        script = config['dir_scripts'] + "/get_barnacle_tidy.py"
     shell:
         """
-        python get_barnacle_tidy.py \
-            -p {input:q} \
-            -c config.yaml \
-            -w {wildcards.tensor} \
-            -m {params.metadata} \
+        python {params.script:q} \
+            -p {input.parquet:q} \
+            -c {params.cfg:q} \
+            -w {wildcards.tensor:q} \
+            -m {input.metadata:q} \
             -o {output:q} \
             --threads {threads} \
-            --memory {resources.mem_mb} \
-            2> {log:q}
+            --memory {resources.mem_mb}MB \
+            > {log:q} 2>&1
         """
 
 rule merge_barnacle_tidy:
@@ -37,76 +39,66 @@ rule merge_barnacle_tidy:
     output:
         fmt_barnacle_merge_tidy,
     shell:
+        r"""
+        awk '
+            BEGIN {{
+                # Check ordered pandas CSV headers before emitting any rows.
+                if (ARGC < 2) {{
+                    print "No tidy tables supplied" > "/dev/stderr"
+                    exit 1
+                }}
+                for (i = 1; i < ARGC; i++) {{
+                    file = ARGV[i]
+                    if ((getline header < file) != 1 || header ~ /^[[:space:]]*$/) {{
+                        print "Missing or unreadable CSV header:", file > "/dev/stderr"
+                        exit 1
+                    }}
+                    close(file)
+                    sub(/\r$/, "", header)
+                    if (i == 1) expected = header
+                    if (header != expected) {{
+                        print "Incompatible CSV header:", file, "expected", expected, "got", header > "/dev/stderr"
+                        exit 1
+                    }}
+                }}
+            }}
+            FNR == 1 && NR != 1 {{ next }}
+            {{ print }}
+        ' {input:q} > {output:q}
         """
-        awk 'FNR==1 && NR!=1 {{next}} {{print}}' {input:q} \
-            > {output:q}
-        """
+
 
 rule get_edited_metadata:
     input:
-        config['metadata_metat'],
+        metadata=config['metadata_metat'],
+        settings=config['fn_config'],
+        script=config['dir_scripts'] + "/get_edited_metadata.py",
     output:
         fn_edited_metadata,
     conda:
         "../envs/python.yaml"
     log:
         "logs/get_edited_metadata.log"
-    run:
-        metadata = pd.read_csv(input[0])
-        # Get nofilter norep column
-        metadata['sample_nofilt_norep'] = [
-            re.sub(r'(?:\.0\.2um|\.3um|)\.\w+$','',s) 
-            for s in metadata[config['sample_filt_rep_colname']]
-        ]
-        # Get treatment-timepoint for rexp
-        tt = []
-        for s in metadata['sample_nofilt_norep'].values:
-            match = re.search(r'(?<=rexp\d\.).+\..+$', s)
-            if match is not None:
-                match = match.group(0)
-            tt.append(match)
-        metadata['treatment_inctime'] = tt
-        # Split rexp batch
-        batches_rexp = []
-        for b, s in metadata[[config['batch_colname'],config['sample_filt_rep_colname']]].values:
-            match = re.search(r'rexp\d',s)
-            if match is not None:
-                b += f'-{match.group(0)}'
-            batches_rexp.append(b)
-        metadata['batch_meta_rexpsplit'] = batches_rexp
-        # Write out 
-        metadata.to_csv(output[0], index=False)
+    shell:
+        r"""
+        python {input.script:q} --input {input.metadata:q} --config {input.settings:q} \
+            --output {output:q} > {log:q} 2>&1
+        """
 
 
 rule get_barnacle_metadata:
     input:
-        fn_edited_metadata
+        metadata=fn_edited_metadata,
+        settings=config['fn_config'],
+        script=config['dir_scripts'] + "/get_barnacle_metadata.py",
     output:
         fn_barnacle_metadata,
     conda:
         "../envs/python.yaml"
     log:
         "logs/get_barnacle_metadata.log"
-    run:
-        df = pd.read_csv(input[0])
-        samples = []
-        reps = []
-        batches = []
-        for sfr, b in df[[config['sample_filt_rep_colname'],'batch_meta_rexpsplit']].values:
-            match = re.search(config['sample_filt_rep_regex'], sfr)
-            match2 = re.search(config['sample_rep_regex'], sfr)
-            if match:
-                s, r = [match.group(m) for m in ['sample','rep']]
-            elif match2:
-                s, r = [match2.group(m) for m in ['sample','rep']]
-            else:
-                raise ValueError(f"Could not match regex to sample id {sr}")
-            samples.append(s)
-            reps.append(r)
-            batches.append(b)
-        df_out = pd.DataFrame({
-            config['sample_colname']: samples,
-            config['rep_colname']: reps,
-            config['batch_colname']: batches,
-        }).drop_duplicates()
-        df_out.to_csv(output[0], index=False)
+    shell:
+        r"""
+        python {input.script:q} --input {input.metadata:q} --config {input.settings:q} \
+            --output {output:q} > {log:q} 2>&1
+        """

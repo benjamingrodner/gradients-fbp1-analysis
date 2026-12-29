@@ -3,19 +3,19 @@
 # and Isolate transcriptomes 
 # (isolates sequence files should be the only files in that dir)
 dirs_data: 
-  fmt_metatranscriptome_annotations: /mnt/nfs/projects/armbrust-metat/merged_annotation_parquets/merge_counts_tax_gene/{batch}-merge_counts_tax_gene.parquet
-  fmt_metatranscriptome_seqs: /mnt/nfs/projects/armbrust-metat/merged_annotation_parquets/seqs/{batch}-seqs.parquet
+  fmt_metatranscriptome_annotations: data/merged_annotation_parquets/merge_counts_tax_gene/{batch}-merge_counts_tax_gene.parquet
+  fmt_metatranscriptome_seqs: data/merged_annotation_parquets/seqs/{batch}-seqs.parquet
   isolates: data/isolates
   experiments: data/experiments
 
-metadata_metat: /mnt/nfs/projects/armbrust-metat/merged_annotation_parquets/all-metadata.csv
+metadata_metat: data/merged_annotation_parquets/all-metadata.csv
 
 # Path for marferret-marmicrodb database download
-path_database: /mnt/nfs/projects/marferret/marmicrodb/MMDB_2024_04_14/MarFERReT.v1.1.1.MARMICRODB.2024_04_14.combined.faa.gz
-fn_db_tax: /mnt/nfs/projects/marferret/marmicrodb/MMDB_2024_04_14/MarFERReT.v1.1.1.MARMICRODB.2024_04_14.combined.uid2tax.tab.gz
+path_database: data/MMDB_2024_04_14/MarFERReT.v1.1.1.MARMICRODB.2024_04_14.combined.faa.gz
+fn_db_tax: data/MMDB_2024_04_14/MarFERReT.v1.1.1.MARMICRODB.2024_04_14.combined.uid2tax.tab.gz
 marferret:
-  fn_aainfo: /mnt/nfs/projects/marferret/v1.1.1/data/MarFERReT.v1.1.1.proteins_info.tab.gz
-  metadata: /mnt/nfs/projects/marferret/v1.1.1/data/MarFERReT.v1.1.1.metadata.csv
+  fn_aainfo: data/marferret/v1.1.1/data/MarFERReT.v1.1.1.proteins_info.tab.gz
+  metadata: data/marferret/v1.1.1/data/MarFERReT.v1.1.1.metadata.csv
   mmdb_metadata: resources/marferret_marmicrodb/MARMICRODB_catalog.tsv
 
 shiri_isolates:
@@ -29,17 +29,18 @@ dir_out: results
 
 # Path to this config file
 fn_config: config/config.yaml
+path_config: config/config.yaml
 
 # wildcards to run from metat files
 batches:
-  - g1-st-am-ns
+  # - g1-st-am-ns
   - g1-st-am-pa
   # - g2-st-am-ns
-  - g2-st-am-pa
-  - g3-uw-am-ns
-  - g3-uw-am-pa
-  - g3-uw-pm-pa
-  - g3-diel-pa
+  # - g2-st-am-pa
+  # - g3-uw-am-ns
+  # - g3-uw-am-pa
+  # - g3-uw-pm-pa
+  # - g3-diel-pa
 
 # Experiment info table
 fn_experiment_info: resources/experiments_info.yaml
@@ -553,3 +554,40 @@ build_barnacle_tidy:
   threads: 8
   mem_mb: 100000
 
+
+transcript_plots:
+  genes: [fbp1, isip1, K00521, isip2, isip3]
+  # When enabled, runs alongside latitude plots. Use --time-series for time plots only.
+  time_series:
+    enabled: true
+    plot_groups:
+      g3_diel: [g3-diel-pa]
+    figsize: [4, 1.5]
+    ticks:
+      direction: in
+      datetime_format: "%m/%d\n%H:%M"
+      rotation: 0
+      interval_hours: null
+    lims: {x: null, percent: null, log2_fc: null}
+    ft: 7
+    spines_invisible: [top, right]
+  # Each name creates an output directory. Batch order sets the legend order.
+  plot_groups:
+    all_am_pa: [g3-uw-am-pa, g2-st-am-pa, g1-st-am-pa]
+    # all_am_ns: [g3-uw-am-ns, g2-st-am-ns, g1-st-am-ns]
+    g2_ctd: [g2-ctd-ns]
+    g3_pm: [g3-uw-pm-pa]
+  single_copy_genes: ['K06942', 'K01889', 'K01887', 'K01875', 'K01883', 'K01869', 'K01873', 'K01409', 'K03106', 'K03110']  # Required exact KO labels
+  centers: config/latitude_centers.yaml
+  figsize: [1.5, 1.5]
+  ticks: {direction: in, yticks: [-10, -5, 0, 5]}
+  lims: {y: [-12, 7], x: null}
+  ft: 7
+  spines_invisible: [top, right]
+  # Styles and latitude centers use the prefix before the first hyphen.
+  styles:
+    g1: {color: '#8112c9', lw: 0.5, dotsize: 0.5}
+    g2: {color: '#00b8cc', lw: 1, dotsize: 1}
+    g3: {color: '#d4d042', lw: 1.5, dotsize: 1.5}
+  exts: [png, pdf]
+  dpi: 500
