@@ -793,6 +793,15 @@ fn_deseq_done = f'{dir_exp}/deseq_done.txt'
 dir_barnacle = config['dir_out'] + '/barnacle'
 dir_barnacle_tidy = f'{dir_barnacle}/tidy_tables'
 fmt_barnacle_tidy = f'{dir_barnacle_tidy}/tmp/{{tensor}}/{{batch}}-barnacle_tidy.csv'
-fmt_barnacle_merge_tidy = f'{dir_barnacle_tidy}/{{tensor}}-barnacle_tidy.csv'
+fmt_barnacle_merge_tidy = f'{dir_barnacle_tidy}/merge/{{tensor}}-barnacle_tidy.csv'
 fn_edited_metadata = f'{dir_barnacle_tidy}/metadata_edited.csv'
 fn_barnacle_metadata = f'{dir_barnacle_tidy}/barnacle_metadata.csv'
+
+# Transcript abundance plots
+fn_transcript_plot_config = config['path_config']
+fn_latitude_centers = config['transcript_plots']['centers']
+fn_plot_transcript_abundance = config['dir_scripts'] + '/plot_transcript_abundance.py'
+dir_transcript_plots = config['dir_out'] + '/transcript_plots'
+fmt_transcript_plots = f'{dir_transcript_plots}/{{tensor}}/{{gene}}'
+fmt_transcript_plot_log = 'logs/plot_transcript_abundance/{tensor}/{gene}.log'
+fmt_transcript_plot_benchmark = 'benchmarks/plot_transcript_abundance/{tensor}/{gene}.benchmark.txt'
