@@ -157,7 +157,7 @@ def build_replacement_expr(joined, columns: List[str], col_6tr: str):
         better = (
             orig_e.isnull()
             | (joined.hmmer_score > orig_s)
-            | ((joined.hmmer_score == orig_s) & (joined.hmmer_evalue > orig_e))
+            | ((joined.hmmer_score == orig_s) & (joined.hmmer_evalue < orig_e))
         )
         new_score = ibis.ifelse(
             hmmer_present & better, joined.hmmer_score, joined[score_col]
@@ -222,7 +222,7 @@ def build_updated_table(
         raise ValueError(f"Input parquet must contain a {join_key} column.")
 
     best_hmmer = get_best_hmmer_df(hmmer_df, join_key)
-    best_hmmer = con.create_table("hmmer_raw", best_hmmer, temp=True)
+    best_hmmer = ibis.memtable(best_hmmer)
 
     joined = main_tbl.left_join(best_hmmer, join_key)
     new_ko, new_score, new_eval, new_6tr = build_replacement_expr(
@@ -247,7 +247,7 @@ def main():
     args = parser.parse_args()
 
     # Extract gene names based on input regex pattern
-    regex = re.compile(args.regex_pattern)
+    regex = re.compile(args.regex_pattern.strip("'\""))
     gene_names = []
     for fn in args.tbl_files:
         match = regex.search(fn)

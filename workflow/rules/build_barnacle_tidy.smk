@@ -31,11 +31,12 @@ rule get_barnacle_tidy:
 
 rule merge_barnacle_tidy:
     input:
-        expand(
-            fmt_barnacle_tidy, 
-            batch=config['build_barnacle_tidy']['batches_to_run'], 
-            tensor='{tensor}'
-        ),
+        [
+            fmt_barnacle_tidy.format(
+                batch=b, 
+                tensor='{tensor}'
+            ) for b in config['build_barnacle_tidy']['batches_to_run']
+        ],
     output:
         fmt_barnacle_merge_tidy,
     shell:

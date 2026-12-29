@@ -23,8 +23,8 @@ rule annotate_custom_hmms:
             --output-parquet {output.fn_custom_ann} \
             --tbl-files {input.fns_tbl} \
             --regex-pattern '{params.regex}' \
-            --join-key '{params.join_key}' \
-            --col-6tr '{params.col_6tr}' \
+            --join-key {params.join_key} \
+            --col-6tr {params.col_6tr} \
             --threads {threads} \
             --mem_mb {resources.mem_mb}
         """

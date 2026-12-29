@@ -17,12 +17,11 @@ conda activate snakemake_host
 snakemake \
     --snakefile workflow/Snakefile \
     --configfile config/config.yaml \
-    --jobs 1 \
+    --jobs 32 \
     --use-conda \
     --printshellcmds \
     --rerun-incomplete \
     --rerun-triggers mtime \
-    -R plot_prevalence_fig_genome plot_prevalence_fig_tsa plot_prevalence_fig_all \
     -p \
     --
     # --touch \

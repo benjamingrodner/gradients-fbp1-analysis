@@ -3,12 +3,12 @@
 # and Isolate transcriptomes 
 # (isolates sequence files should be the only files in that dir)
 dirs_data: 
-  fmt_metatranscriptome_annotations: data/merged_annotation_parquets/merge_counts_tax_gene/{batch}-merge_counts_tax_gene.parquet
-  fmt_metatranscriptome_seqs: data/merged_annotation_parquets/seqs/{batch}-seqs.parquet
+  fmt_metatranscriptome_annotations: /mnt/nfs/projects/armbrust-metat/merged_annotation_parquets/merge_counts_tax_gene/{batch}-merge_counts_tax_gene.parquet
+  fmt_metatranscriptome_seqs: /mnt/nfs/projects/armbrust-metat/merged_annotation_parquets/seqs/{batch}-seqs.parquet
   isolates: data/isolates
   experiments: data/experiments
 
-metadata_metat: data/merged_annotation_parquets/all-metadata.csv
+metadata_metat: /mnt/nfs/projects/armbrust-metat/merged_annotation_parquets/all-metadata.csv
 
 # Path for marferret-marmicrodb database download
 path_database: data/MMDB_2024_04_14/MarFERReT.v1.1.1.MARMICRODB.2024_04_14.combined.faa.gz
@@ -35,12 +35,12 @@ path_config: config/config.yaml
 batches:
   # - g1-st-am-ns
   - g1-st-am-pa
-  # - g2-st-am-ns
-  # - g2-st-am-pa
+  - g2-st-am-ns
+  - g2-st-am-pa
   # - g3-uw-am-ns
-  # - g3-uw-am-pa
-  # - g3-uw-pm-pa
-  # - g3-diel-pa
+  - g3-uw-am-pa
+  - g3-uw-pm-pa
+  - g3-diel-pa
 
 # Experiment info table
 fn_experiment_info: resources/experiments_info.yaml
@@ -484,7 +484,7 @@ build_barnacle_tidy:
   batches_to_run: [
     # 'g1-st-am-ns',
     'g1-st-am-pa',
-    'g2-st-am-ns',
+    # 'g2-st-am-ns',
     'g2-st-am-pa',
     # 'g3-uw-am-ns',
     'g3-uw-am-pa',
@@ -575,7 +575,7 @@ transcript_plots:
   plot_groups:
     all_am_pa: [g3-uw-am-pa, g2-st-am-pa, g1-st-am-pa]
     # all_am_ns: [g3-uw-am-ns, g2-st-am-ns, g1-st-am-ns]
-    g2_ctd: [g2-ctd-ns]
+    # g2_ctd: [g2-ctd-ns]
     g3_pm: [g3-uw-pm-pa]
   single_copy_genes: ['K06942', 'K01889', 'K01887', 'K01875', 'K01883', 'K01869', 'K01873', 'K01409', 'K03106', 'K03110']  # Required exact KO labels
   centers: config/latitude_centers.yaml
