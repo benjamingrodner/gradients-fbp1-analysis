@@ -18,6 +18,7 @@
 
 # Edited by Ben Grodner
 
+from pathlib import Path
 import sys
 import click
 import ibis
@@ -70,6 +71,8 @@ import re
     type=click.Path(writable=True),
     help="Path where the final tidy CSV will be saved.",
 )
+@click.option("--counts-output", type=click.Path(dir_okay=False),
+              help="Optional separate CSV of unscaled split-filter KO counts.")
 @click.option(
     "--threads",
     type=int,
@@ -89,6 +92,7 @@ def main(
     target_gene_ids,
     metadata_file,
     output_file,
+    counts_output,
     threads,
     memory,
 ):
@@ -111,6 +115,12 @@ def main(
     except Exception as e:
         click.echo(f"❌ Error loading input files: {e}", err=True)
         sys.exit(1)
+
+    if counts_output:
+        if not tprms["filtsize_to_tax"]:
+            raise click.UsageError("--counts-output requires a split-filter tensor")
+        if Path(output_file).resolve() == Path(counts_output).resolve():
+            raise click.UsageError("Use separate counts and abundance paths")
 
     # 2. Setup Ibis Backend with DuckDB and resource limits
     click.echo(" -> Connecting to DuckDB backend via Ibis...")
@@ -252,6 +262,11 @@ def main(
         tidy_df[config["new_tax_colname"]] = (
             tidy_df[config["new_tax_colname"]] + "_" + tidy_df[config["filt_colname"]]
         )
+        if counts_output:
+            # Keep estimated counts at source precision, before any integer conversion.
+            columns = [config[k] for k in ("new_tax_colname", "ko_colname",
+                       "sample_colname", "rep_colname", "counts_colname")]
+            tidy_df[columns].to_csv(counts_output, index=False, mode="x")
         tidy_df_grp = tidy_df[
             [
                 config["new_tax_colname"],

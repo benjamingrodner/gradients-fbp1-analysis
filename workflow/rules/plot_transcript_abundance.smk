@@ -11,7 +11,7 @@ rule plot_transcript_abundance:
         plots=directory(fmt_transcript_plots),
     wildcard_constraints:
         tensor="[^/]+",
-        gene="[^/]+",
+        gene="(?!inc$)[^/]+",  # Reserve the incubation output directory.
     log:
         fmt_transcript_plot_log
     benchmark:

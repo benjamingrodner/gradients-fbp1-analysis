@@ -49,3 +49,51 @@ On 2026-12-28 the user approved separate exploratory scatter plots and sample-le
 ## DEC-2026-12-29-007 — Barnacle annotation input and merge checks
 
 The user's working-tree edit selects fmt_custom_ann in place of fmt_bigtable to include custom HMM assignments. This records an existing user change. Its effect on abundance estimates is unverified. The user requested column compatibility checks in merge_barnacle_tidy. Reject mismatched ordered headers before concatenation because positional merging cannot safely reconcile differing schemas. No column reordering or imputation is performed. See workflow/rules/build_barnacle_tidy.smk and METHODS.md.
+
+## DEC-2026-12-30-008 — Serial-filter incubation analysis
+
+User approved separate NS/PA and combined PyDESeq2 tests, Barnacle count export
+and exploratory recovery from TPL / NORM_FACTOR when exports are absent.
+Sum serial-filter estimates before rounding once per KO to preserve fractional
+contributions. Use summed normalized TPL for combined shares. Direct use of TPL
+as integer library counts would lose the distinction between sampled abundance
+and sequencing yield. Unequal filter scaling can produce different effects on
+these two scales. Prefer original exports for future runs. The supplied nominal
+P annotation is exploratory. See METHODS.md and the experiment scripts.
+
+## DEC-2026-12-31-001 — Explicit incubation workflow
+
+User approved Snakemake integration. Use an isolated split-filter export branch
+and share the existing header-checked merge rule. Adding incubation batches to
+the existing Barnacle batch list would also change spatial and diel inputs.
+Keep separate effective YAML settings for preparation, model and plot stages.
+Track the two metadata column settings consumed by get_edited_metadata.py so
+plot styling cannot trigger new fits through the shared metadata dependency.
+The metadata rule uses the existing python-plots environment declaring PyYAML.
+No statistical specification changed. See workflow/rules/experiment_plots.smk.
+
+## DEC-2026-12-31-002 — Incubation filenames
+
+The new incubation scripts, rule file and environment files now use inc in their
+filenames. Earlier references to experiment_plots.smk refer to inc_plots.smk.
+The Snakemake target, configuration keys and output paths remain unchanged.
+
+## DEC-2026-12-31-003 — Shared station and incubation Parquets
+
+Supersedes the separate export branch in DEC-2026-12-31-001. The user confirmed
+that g2-st-am-ns and g2-st-am-pa contain the incubation libraries. Enable both
+in the shared batch list and reuse the same TPL and count products. Preserve
+g2-inc-* identifiers for metadata selection only. Unsplit tensors retain TPL only.
+
+## DEC-2026-12-31-004 — Combined panels are descriptive
+
+The user withdrew pooled testing from DEC-2026-12-30-008. Preserve paired TPL
+shares and omit combined P values from individual plots and overview pages.
+Historical pooled library tests carry different filter weights and are ignored.
+
+## DEC-2026-12-31-005 — Complete incubation groups and default plots
+
+User requested validation before fitting, explicit reporting of absent genes
+under the established non-detection convention, and inclusion in rule all.
+This supersedes the opt-in default to avoid silently missing entire groups.
+See run_inc_deseq.py, inc_data.py, plot_inc_abundance.py and workflow/Snakefile.

@@ -14,3 +14,6 @@ logs/
 /.aws/
 /.agents/
 /.plot-cache/
+
+# Python bytecode caches
+__pycache__/

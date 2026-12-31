@@ -74,3 +74,71 @@ Approved and implemented. Subtract 33°, 37° or 36.2° for g1, g2 or g3 respect
 The user changed the tidy input to fmt_custom_ann, the output of annotate_custom_hmms. Custom KO assignments can change gene-level abundances relative to the original annotation table. This upstream change has not been validated on raw parquet data. The tidy script reads build_barnacle_tidy from the project YAML.
 
 The shell-invoked get_edited_metadata.py and get_barnacle_metadata.py preserve the existing sample parsing, single-digit rexp extraction and sample/replicate/batch deduplication. The merge requires matching ordered CSV headers across all batches, ignoring CRLF versus LF, before emitting a single header and concatenating data rows. This checks column compatibility only, without validating data types or individual row widths.
+
+### Exploratory incubation contrasts and bar plots (2026-12-30)
+
+Implemented in workflow/scripts/{inc_data,run_inc_deseq,plot_inc_abundance}.py.
+Use the configured g2-inc NS and PA batches independently. Match filter and replicate to
+metadata SampleID, exclude T0, and compare each amendment with its concurrent Ctrl
+(T96 in rexp1, T72 in rexp2 and rexp3). Apply the transcript non-detection convention
+above and audit missing values and missing samples. Match serial filters by taxon,
+batch, experiment, sample and replicate. Only complete pairs enter combined analyses.
+
+get_barnacle_tidy.py optionally saves split KO estimates before normalization via
+--counts-output. For the reference run only, use --recover-tpl to divide TPL by the
+sample-specific NORM_FACTOR. This assumes the same positive multiplicative factors
+were used upstream. Recovery cannot be verified against the absent source Parquet.
+For combined tests sum paired estimates before rounding. Round each final library
+once per KO to nearest integer (ties to even). Discard blank KO names and all-zero
+features from testing. Fit separate PyDESeq2 negative binomial models (~treatment)
+per taxon, experiment, batch and fraction, using default size factor and dispersion
+estimation and two-sided Wald contrasts (treatment over Ctrl). Record nominal pvalue
+and per-contrast adjusted padj with alpha 0.05. Plot nominal P < 0.05 as supplied.
+These exploratory annotations have no across-panel multiplicity control. Replicates
+are assumed independent within a model. Split and combined tests share samples.
+The pooled library model weights fractions by sequencing yield and assumes size
+factor normalization is adequate. It does not test absolute abundance per liter.
+Singleton control groups give limited information about within-control variability.
+
+For each replicate, divide target TPL by all TPL including unannotated rows.
+For paired filters sum numerator and denominator separately first. Plot log2 of the
+ratio of treatment mean share to control mean share, with individual shares relative
+to that control. Retain zero shares in means, count non-detections, omit undefined
+log ratios and flag zero-control panels. Top axis is log2 ratio, bottom is share.
+Tested dependencies are in workflow/envs/inc-requirements.txt.
+
+### Snakemake incubation inputs (2026-12-31)
+
+The explicit plot_experiment_abundance_all target runs the same exploratory analysis
+using pre-normalization estimates exported with --counts-output from the annotated
+Parquet files. It passes merged counts via --counts, merged normalized abundance
+via --tidy and the workflow's edited metadata to both stages. It never enables
+TPL recovery. The 2026-12-30 reference results remain a separate recovered run.
+Both merged tables use the existing Barnacle ordered-header check.
+workflow/envs/inc.yaml declares the direct experiment dependencies.
+
+### Shared Barnacle source batches (2026-12-31)
+
+The two G2 station Parquets supply both station and incubation libraries.
+build_barnacle_tidy.smk exports paired TPL and count tables for split tensors,
+merging each measurement across the configured source batches. inc_data.py
+selects incubation endpoints from these shared tables. NS and PA remain
+separate analyses. No model specification changed.
+
+### Individual-filter inference only (2026-12-31)
+
+Supersedes the pooled DESeq2 procedure above. Fit endpoint models only for
+0.2um and 3um, separately by batch and experiment. Keep complete serial pairs
+for descriptive combined plots using summed TPL before computing shares.
+Exclude pooled rows from statistical annotation and sample matching, including
+when reading historical results. Combined probabilities are blank.
+
+### Incubation completeness checks — 2026-12-31
+
+Before fitting, compare observed cells with the configured batch/experiment
+pairs crossed with both individual filters and the experiment's treatments,
+for each observed taxon. Stop on differences and report design_mismatches.csv
+and log details. This checks presence, not minimum replication. For plots,
+report target KOs absent from all endpoint rows per taxon in absent_genes.csv.
+Assign zero TPL for those targets without changing totals or adding libraries.
+Zero-control ratios remain undefined.

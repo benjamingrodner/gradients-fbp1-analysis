@@ -482,11 +482,11 @@ prevalence:
 
 build_barnacle_tidy:
   batches_to_run: [
-    # 'g1-st-am-ns',
+    'g1-st-am-ns',
     'g1-st-am-pa',
-    # 'g2-st-am-ns',
+    'g2-st-am-ns',
     'g2-st-am-pa',
-    # 'g3-uw-am-ns',
+    'g3-uw-am-ns',
     'g3-uw-am-pa',
     'g3-uw-pm-pa',
     'g3-diel-pa',
@@ -556,6 +556,31 @@ build_barnacle_tidy:
 
 
 transcript_plots:
+  inc:
+    tensors: [bacillariophyta_splitfilt]
+    metadata: /data/reference/metadata_edited.csv
+    tidy: /data/reference/bacillariophyta_splitfilt-barnacle_tidy.csv
+    plot_groups:
+      ns: [g2-inc-ns-rexp1, g2-inc-ns-rexp2, g2-inc-ns-rexp3]
+      pa: [g2-inc-pa-rexp1, g2-inc-pa-rexp2, g2-inc-pa-rexp3]
+    dict_rexp_order:
+      rexp1: [Ctrl, LFe, HFe, NPFe]
+      rexp2: [Ctrl, NP, Fe, NPFe]
+      rexp3: [Ctrl, LoNP, HiNP, NPFe]
+    dict_plot:
+      figsize: [1.5, 1]
+      ticks: {direction: in, xticks: null}
+      lims: {x: null}
+      cruise_color: {G1: '#8112c9', G2: '#00b8cc', G3: '#d4d042'}
+      ft: 7
+      spines_invisible: [left, right]
+      barwidth: 0.7
+      dotsize: 10
+      dotcolor: k
+      dotalpha: 0.5
+      jit: 0.025
+      show_treatment_labels: false
+    deseq: {control: Ctrl, exclude_timepoints: [T0], significance_column: pvalue, alpha: 0.05, threads: 4}
   genes: [fbp1, isip1, K00521, isip2, isip3]
   # When enabled, runs alongside latitude plots. Use --time-series for time plots only.
   time_series:
@@ -574,8 +599,8 @@ transcript_plots:
   # Each name creates an output directory. Batch order sets the legend order.
   plot_groups:
     all_am_pa: [g3-uw-am-pa, g2-st-am-pa, g1-st-am-pa]
-    # all_am_ns: [g3-uw-am-ns, g2-st-am-ns, g1-st-am-ns]
-    # g2_ctd: [g2-ctd-ns]
+    all_am_ns: [g3-uw-am-ns, g2-st-am-ns, g1-st-am-ns]
+    g2_ctd: [g2-ctd-ns]
     g3_pm: [g3-uw-pm-pa]
   single_copy_genes: ['K06942', 'K01889', 'K01887', 'K01875', 'K01883', 'K01869', 'K01873', 'K01409', 'K03106', 'K03110']  # Required exact KO labels
   centers: config/latitude_centers.yaml

@@ -119,3 +119,92 @@ Full environment validation remains blocked. Both offline and online Conda solve
 
 - [x] Added build_barnacle_tidy.genes and plot_transcript_abundance_all. The default rule all now requests the same directories alongside prevalence figures, superseding the explicit-only targeting above. A static Cartesian product check with Python 3.14.7 and PyYAML 6.0.3 found 25 distinct paths across five tensors and five genes.
 - [ ] Dry-run both targets with Snakemake when available. The static check used a local expansion substitute and did not validate DAG resolution.
+
+## Incubation bar plots and exploratory PyDESeq2 — 2026-12-30
+
+Implemented split-filter --counts-output in get_barnacle_tidy.py, shared inc_data.py,
+run_inc_deseq.py, plot_inc_abundance.py and transcript_plots.inc.
+The original Parquet is unavailable. A two-filter Parquet fixture confirmed unscaled
+1.5 and 3 became 3 and 30 TPL while retaining the original count export.
+A seed-141 simulation with 200 KOs, negative binomial (15, 0.25) counts and tenfold
+amplification of fbp1 in treatments gave positive fbp1 estimates in all 54 contrasts.
+PyDESeq2 used a mean dispersion trend in 14 simulated fits.
+
+Reference run in /workspace/inc-exploratory used recovered estimates for 133 filter
+observations and 62 pairs. Nine unpaired observations, one missing metadata-listed
+library (PA rexp1 LFe 3um A), and single Ctrl replicates for NS rexp3 3um and combined.
+All 18 fits completed. Thirteen used the mean dispersion fallback. Of 270 planned
+gene contrasts, six had all-zero rounded features (NS rexp3 0.2um fbp1 and isip1).
+Fifteen panels lacked a positive control mean. Check recovered counts against future
+Barnacle exports. The installed Git does not understand relativeWorktrees.
+
+Proposed Snakemake changes, pending implementation:
+1. Extend workflow/rules/build_barnacle_tidy.smk for split-filter tensors with
+   a named count output alongside TPL and pass --counts-output. Keep existing
+   unsplit outputs. Merge count CSVs with the ordered-header check already used for TPL.
+2. Add workflow/rules/plot_inc_trancript_abundance.smk and include it from workflow/Snakefile.
+   Run run_inc_deseq.py --counts on merged counts and edited metadata,
+   using the configured threads and a fresh per-tensor output directory. Track
+   the model configuration separately from style settings for rerun decisions.
+3. Feed the statistics directory via --stats and merged TPL via --tidy to
+   plot_inc_abundance.py. Declare separate directory outputs for stats
+   and figures, use the tested dependencies, and opt into the plot target explicitly.
+   Track both scripts and inc_data.py. Dry-run split and unsplit targets,
+   and verify that changing only style re-renders plots without refitting models.
+
+## Snakemake incubation integration — 2026-12-31
+
+Implemented the approved explicit target in workflow/rules/plot_inc_trancript_abundance.smk.
+From the worktree root on a host with the configured project inputs, run
+
+```bash
+snakemake --snakefile workflow/Snakefile --cores 8 --use-conda \
+    plot_inc_abundance_all --configfile config/config.yaml
+```
+
+Add --dry-run to preview the DAG. Select split-filter tensors with
+transcript_plots.inc.tensors (default bacillariophyta_splitfilt).
+The default rule all requests both standard and incubation plots.
+Source Parquets follow build_barnacle_tidy.batches_to_run. The g2-st-am-ns and
+g2-st-am-pa files contain station and incubation samples. Use plot_groups only
+for metadata selection.
+Use the normal Snakemake provenance triggers to detect setting changes.
+
+- Merged tables in results/barnacle/tidy_tables/merge/
+- Model results in results/deseq_inc/{tensor}/
+- Figures and overview.pdf in results/transcript_plots/{tensor}/inc/
+- Logs in logs/get_barnacle_tidy/, logs/run_experiment_deseq/ and logs/plot_experiment_abundance/
+
+Validation used Snakemake 9.27.2, the installed deseq Python environment, the
+edited reference metadata and two simulated 200-KO Parquet inputs (seed 141,
+one selected plot gene). The merged count table matched the simulated source.
+All 18 fits completed, including 14 mean dispersion fallbacks. All 54 fbp1
+contrasts were positive. Tested no-op, style and alpha changes and dry-ran the
+legacy plot target and an unsplit tensor merge. Production NFS sources are absent
+here. A clean Conda environment build and production rerun remain unverified.
+
+### Shared Barnacle generation and merging — 2026-12-31
+
+Consolidated split-filter export and merging in build_barnacle_tidy.smk.
+A mixed two-Parquet simulation retained 400 station records in the shared count
+table and matched all 26,800 incubation counts. Only incubation samples reached
+the model. Verified 54 positive simulated fbp1 contrasts and dry-ran both plot
+targets together and an unsplit merge. Snakemake benchmarking raised psutil
+NoSuchProcess in the sandbox, so only the test copy omitted benchmarking.
+Production dry-run requires unavailable NFS inputs.
+
+### Individual-filter tests only — 2026-12-31
+
+Updated inc_data.py, run_inc_deseq.py and plot_inc_abundance.py. The seed-141
+fixture produced 12 individual-filter fits and 36 contrasts across 200 KOs.
+Nine fits used the mean dispersion fallback. Historical 18-fit runs include
+superseded combined tests.
+
+### Default incubation targets and validation — 2026-12-31
+
+Added plot_inc_abundance_all inputs to rule all. A fixture dry run scheduled
+both plotting workflows. With simulated counts, 12 complete fits succeeded
+(nine mean dispersion fallbacks). Removing one whole model and one additional
+treatment stopped execution before fitting and reported all five missing cells.
+The plotting fixture distinguished absent and measured-zero genes. All 72
+absent-gene treatment summaries had zero detections and undefined log ratios.

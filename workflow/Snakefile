@@ -24,6 +24,7 @@ include: "rules/experiment_quant.smk"
 include: "rules/deseq.smk"
 include: "rules/build_barnacle_tidy.smk"
 include: "rules/plot_transcript_abundance.smk"
+include: "rules/plot_inc_trancript_abundance.smk"
 
 rule all:
     input:
@@ -31,6 +32,7 @@ rule all:
         # fn_prevalence_fig_tsa,
         # fn_prevalence_fig_all,
         rules.plot_transcript_abundance_all.input,
+        rules.plot_inc_abundance_all.input,
         # fn_custom_ann_tables_done,
         # fn_full_tree_done,
         # fn_extra_ml_and_bootstraps_done,
